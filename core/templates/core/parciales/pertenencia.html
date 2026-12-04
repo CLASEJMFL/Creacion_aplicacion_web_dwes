@@ -1,0 +1,7 @@
+
+<li>
+    {{ pertenencia.usuario.username|capfirst }}
+    — {{ pertenencia.usuario.email|lower }}
+    — Rol: {{ pertenencia.rol|title }}
+    — Fecha de unión: {{ pertenencia.fecha_union|date:'d/m/Y H:i' }}
+</li>

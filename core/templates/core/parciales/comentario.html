@@ -1,0 +1,8 @@
+
+<li>
+    {{ comentario.usuario.username|capfirst }}
+    ({{ comentario.usuario.email|lower }}):
+    {{ comentario.contenido|truncatewords:40 }}
+    — {{ comentario.fecha|date:'d/m/Y H:i' }}
+    — Noticia: {{ comentario.noticia.titulo|title }}
+</li>

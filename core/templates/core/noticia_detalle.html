@@ -1,14 +1,52 @@
+
 {% extends "core/base.html" %}
-{% block title %}{{ noticia.titulo }} | GameLoop{% endblock %}
+
+{% block title %}Grupo {{ grupo.nombre }} | GameLoop{% endblock %}
+
 {% block content %}
-<h2>{{ noticia.titulo }}</h2>
-<p>{{ noticia.contenido }}</p>
-<p>Fecha: {{ noticia.fecha_publicacion }}</p>
-<h3>Autor</h3><p>{{ noticia.autor.username }} — {{ noticia.autor.email }} — {{ noticia.autor.biografia }}</p>
-<h3>Grupo</h3>{% if noticia.grupo %}<p>{{ noticia.grupo.nombre }} — {{ noticia.grupo.descripcion }}</p>{% else %}<p>Esta noticia no pertenece a un grupo.</p>{% endif %}
-<h3>Juego</h3><p>{{ noticia.juego.nombre }} — {{ noticia.juego.genero }} — {{ noticia.juego.descripcion }} — {{ noticia.juego.plataformas }}</p>
-<h3>Comentarios</h3>
-<ul>{% for comentario in noticia.comentarios.all %}<li>{{ comentario.usuario.username }} ({{ comentario.usuario.email }}): {{ comentario.contenido }} — {{ comentario.fecha }}</li>{% empty %}<li>Sin comentarios.</li>{% endfor %}</ul>
-<h3>Reacciones</h3>
-<ul>{% for reaccion in noticia.reaccion_set.all %}<li>{{ reaccion.usuario.username }} — {{ reaccion.get_tipo_display }} — {{ reaccion.fecha }}</li>{% empty %}<li>Sin reacciones.</li>{% endfor %}</ul>
+
+<h2>{{ grupo.nombre|title }}</h2>
+
+<p>{{ grupo.descripcion|default:"Sin descripción"|linebreaksbr }}</p>
+
+<p>
+    Creación: {{ grupo.fecha_creacion|date:'d/m/Y H:i' }}
+    | Imagen:
+    {% if grupo.imagen %}
+        <a href="{{ grupo.imagen }}">Ver imagen</a>
+    {% else %}
+        No indicada
+    {% endif %}
+</p>
+
+<p>Filtro de rol solicitado: {{ rol|default:"Todos los roles" }}</p>
+
+{% if rol_no_encontrado %}
+    <p>No existe ninguna pertenencia con ese rol; se muestran todas las pertenencias del grupo.</p>
+{% endif %}
+
+<h3>Usuarios y datos de la tabla intermedia</h3>
+<ul>
+    {% for pertenencia in pertenencias %}
+        {% include "core/parciales/pertenencia.html" %}
+    {% empty %}
+        <li>Este grupo todavía no tiene miembros.</li>
+    {% endfor %}
+</ul>
+
+<h3>Juegos del grupo</h3>
+<ul>
+    {% for juego in grupo.juegos.all %}
+        {% include "core/parciales/juego_grupo.html" %}
+    {% empty %}
+        <li>Este grupo todavía no tiene juegos.</li>
+    {% endfor %}
+</ul>
+
+<p>
+    <a href="{% url 'grupo_detalle' grupo.id 'todos' %}">
+        Ver todos los roles
+    </a>
+</p>
+
 {% endblock %}

@@ -1,0 +1,23 @@
+
+{% load static %}
+
+<header class="cabecera">
+    <div class="contenedor-cabecera">
+
+        <a href="{% url 'index' %}" class="logo">
+            <img src="{% static 'core/img/logotipo.svg' %}"
+                 alt="Logotipo de GameLoop">
+            <span>GameLoop</span>
+        </a>
+
+        <nav class="menu">
+            <a href="{% url 'index' %}">Inicio</a>
+            <a href="{% url 'usuarios' %}">Usuarios</a>
+            <a href="{% url 'juegos' %}">Juegos</a>
+            <a href="{% url 'grupos' %}">Grupos</a>
+            <a href="{% url 'noticias' %}">Noticias</a>
+            <a href="{% url 'estadisticas' %}">Estadísticas</a>
+        </nav>
+
+    </div>
+</header>

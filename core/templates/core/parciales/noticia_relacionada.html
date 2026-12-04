@@ -1,0 +1,8 @@
+
+<li>
+    <a href="{% url 'noticia_detalle' noticia.id %}">
+        {{ noticia.titulo|title }}
+    </a>
+    — Autor: {{ noticia.autor.username|capfirst }}
+    — Fecha: {{ noticia.fecha_publicacion|date:'d/m/Y H:i' }}
+</li>

@@ -1,0 +1,7 @@
+
+<li>
+    {{ relacion.usuario.username|capfirst }}
+    — {{ relacion.horas_jugadas|floatformat:2 }} horas
+    — Favorito: {{ relacion.favorito|yesno:"Sí,No" }}
+    — Inicio: {{ relacion.fecha_inicio|date:'d/m/Y'|default:"No indicado" }}
+</li>

@@ -1,0 +1,6 @@
+
+<li>
+    {{ mensaje.contenido|truncatechars:200 }}
+    — {{ mensaje.fecha_envio|date:'d/m/Y H:i' }}
+    — Chat: {{ mensaje.chat.nombre|default:"Chat sin nombre" }}
+</li>

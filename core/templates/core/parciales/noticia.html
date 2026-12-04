@@ -1,0 +1,35 @@
+
+<article>
+    <h3>
+        <a href="{% url 'noticia_detalle' noticia.id %}">
+            {{ noticia.titulo|title }}
+        </a>
+    </h3>
+
+    <p>{{ noticia.contenido|truncatechars:250 }}</p>
+
+    <p>
+        Autor: {{ noticia.autor.username|capfirst }}
+        | Grupo: {{ noticia.grupo|default:"Sin grupo" }}
+        | Juego: {{ noticia.juego.nombre|upper }}
+        | Fecha: {{ noticia.fecha_publicacion|date:'d/m/Y H:i' }}
+    </p>
+
+    <h4>Comentarios</h4>
+    <ul>
+        {% for comentario in noticia.comentarios.all %}
+            {% include "core/parciales/comentario.html" %}
+        {% empty %}
+            <li>Sin comentarios.</li>
+        {% endfor %}
+    </ul>
+
+    <h4>Reacciones</h4>
+    <ul>
+        {% for reaccion in noticia.reaccion_set.all %}
+            {% include "core/parciales/reaccion.html" %}
+        {% empty %}
+            <li>Sin reacciones.</li>
+        {% endfor %}
+    </ul>
+</article>

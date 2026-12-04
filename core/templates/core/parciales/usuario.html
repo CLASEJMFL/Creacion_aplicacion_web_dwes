@@ -1,0 +1,58 @@
+
+<article>
+    <h3>
+        <a href="{% url 'usuario_detalle' usuario.id %}">
+            {{ usuario.username|upper }}
+        </a>
+    </h3>
+
+    <p>
+        Nombre: {{ usuario.first_name|title }} {{ usuario.last_name|title }}
+        | Email: {{ usuario.email|lower }}
+    </p>
+
+    <p>
+        Biografía: {{ usuario.biografia|default:"Sin biografía"|truncatechars:150 }}
+    </p>
+
+    <p>
+        Nombre de usuario: {{ usuario.username|length }} caracteres
+    </p>
+
+    {% if usuario.perfil %}
+        <p>
+            Nombre visible: {{ usuario.perfil.nombre_visible|capfirst }}
+            | Web: {{ usuario.perfil.web|default:"No indicada" }}
+        </p>
+    {% endif %}
+
+    {% if usuario.configuracion %}
+        <p>
+            Idioma: {{ usuario.configuracion.idioma|upper }}
+            | Tema oscuro: {{ usuario.configuracion.tema_oscuro|yesno:"Activado,Desactivado" }}
+            | Notificaciones: {{ usuario.configuracion.notificaciones_activadas|yesno:"Activadas,Desactivadas" }}
+        </p>
+    {% endif %}
+
+    {% if usuario.estadisticas %}
+        <p>
+            Nivel: {{ usuario.estadisticas.nivel }}
+            | Horas: {{ usuario.estadisticas.horas_totales|floatformat:2 }}
+            | Puntuación media: {{ usuario.estadisticas.puntuacion_media|floatformat:2 }}
+        </p>
+    {% endif %}
+
+    <p>Grupos:</p>
+    {% for grupo in usuario.grupos.all %}
+        {% include "core/parciales/grupo_enlace.html" %}
+    {% empty %}
+        Ninguno
+    {% endfor %}
+
+    <p>Amistades enviadas:</p>
+    {% for amistad in usuario.amistades_enviadas.all %}
+        {% include "core/parciales/amistad_enviada.html" %}
+    {% empty %}
+        Ninguna
+    {% endfor %}
+</article>

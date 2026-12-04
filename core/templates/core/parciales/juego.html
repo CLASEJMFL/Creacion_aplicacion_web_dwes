@@ -1,0 +1,45 @@
+
+<article>
+    <h3>{{ juego.nombre|upper }}</h3>
+
+    <p>{{ juego.descripcion|truncatewords:30 }}</p>
+
+    <p>
+        Género: {{ juego.genero|capfirst }}
+        | Lanzamiento: {{ juego.fecha_lanzamiento|date:'d/m/Y' }}
+        | Plataformas: {{ juego.plataformas }}
+    </p>
+
+    <p>
+        Descripción: {{ juego.descripcion|wordcount }} palabras
+    </p>
+
+    {% if juego.imagen %}
+        <p><a href="{{ juego.imagen }}">Ver imagen</a></p>
+    {% endif %}
+
+    <p>Grupos:</p>
+    {% for grupo in juego.grupos.all %}
+        {% include "core/parciales/grupo_enlace.html" %}
+    {% empty %}
+        Ninguno
+    {% endfor %}
+
+    <h4>Usuarios relacionados</h4>
+    <ul>
+        {% for relacion in juego.usuariojuego_set.all %}
+            {% include "core/parciales/usuario_juego.html" %}
+        {% empty %}
+            <li>No hay usuarios asociados.</li>
+        {% endfor %}
+    </ul>
+
+    <h4>Noticias sobre este juego</h4>
+    <ul>
+        {% for noticia in juego.noticia_set.all %}
+            {% include "core/parciales/noticia_relacionada.html" %}
+        {% empty %}
+            <li>No hay noticias.</li>
+        {% endfor %}
+    </ul>
+</article>

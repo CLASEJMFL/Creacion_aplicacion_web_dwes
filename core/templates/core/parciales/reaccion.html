@@ -1,0 +1,7 @@
+
+<li>
+    {{ reaccion.usuario.username|capfirst }}
+    — {{ reaccion.get_tipo_display|capfirst }}
+    — {{ reaccion.fecha|date:'d/m/Y H:i' }}
+    — Noticia: {{ reaccion.noticia.titulo|title }}
+</li>

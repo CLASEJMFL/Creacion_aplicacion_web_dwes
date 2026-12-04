@@ -1,4 +1,3 @@
-
 """
 Django settings for GameLoop project.
 """
@@ -10,7 +9,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 # ============================================================
-# CONFIGURACIÓN DE SEGURIDAD Y PRODUCCIÓN
+# CONFIGURACIÓN DE SEGURIDAD Y DESARROLLO
 # ============================================================
 
 SECRET_KEY = os.environ.get(
@@ -18,7 +17,9 @@ SECRET_KEY = os.environ.get(
     "django-insecure-clave-temporal-solo-para-desarrollo"
 )
 
-DEBUG = False
+# Activado durante el desarrollo para mostrar los errores.
+# Desactivar cuando se publique la web.
+DEBUG = True
 
 ALLOWED_HOSTS = [
     "127.0.0.1",
@@ -134,6 +135,12 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 
+# Carpeta donde se encuentran los archivos CSS, JS e imágenes.
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
+
+# Carpeta de destino para collectstatic.
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 

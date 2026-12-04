@@ -1,0 +1,3 @@
+<a href="{% url 'grupo_detalle' grupo.id 'todos' %}">
+    {{ grupo.nombre }}
+</a>{% if not forloop.last %}, {% endif %}

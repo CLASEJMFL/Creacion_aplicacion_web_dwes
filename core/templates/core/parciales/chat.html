@@ -1,0 +1,14 @@
+
+<li>
+    {{ chat.nombre|default:"Chat sin nombre"|title }}
+    ({{ chat.get_tipo_display|capfirst }})
+    — {{ chat.fecha_creacion|date:'d/m/Y H:i' }}
+
+    <ul>
+        {% for participante in chat.participantechat_set.all %}
+            {% include "core/parciales/participante_chat.html" %}
+        {% empty %}
+            <li>Este chat no tiene participantes.</li>
+        {% endfor %}
+    </ul>
+</li>

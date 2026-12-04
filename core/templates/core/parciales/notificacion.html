@@ -1,0 +1,7 @@
+
+<li>
+    {{ notificacion.get_tipo_display|capfirst }}
+    — {{ notificacion.mensaje|truncatewords:30 }}
+    — {{ notificacion.fecha|date:'d/m/Y H:i' }}
+    — Leída: {{ notificacion.leida|yesno:"Sí,No" }}
+</li>

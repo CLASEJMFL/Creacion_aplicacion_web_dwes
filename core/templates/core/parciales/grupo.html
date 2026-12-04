@@ -1,0 +1,46 @@
+
+<article>
+    <h3>
+        <a href="{% url 'grupo_detalle' grupo.id 'todos' %}">
+            {{ grupo.nombre|title }}
+        </a>
+    </h3>
+
+    <p>{{ grupo.descripcion|default:"Sin descripción"|truncatewords:30 }}</p>
+
+    <p>
+        Creado: {{ grupo.fecha_creacion|date:'d/m/Y H:i' }}
+        {% if grupo.imagen %}
+            | <a href="{{ grupo.imagen }}">Ver imagen</a>
+        {% else %}
+            | Sin imagen
+        {% endif %}
+    </p>
+
+    <h4>Usuarios</h4>
+    <ul>
+        {% for usuario in grupo.usuarios.all %}
+            {% include "core/parciales/usuario_grupo.html" %}
+        {% empty %}
+            <li>Sin usuarios.</li>
+        {% endfor %}
+    </ul>
+
+    <h4>Juegos</h4>
+    <ul>
+        {% for juego in grupo.juegos.all %}
+            {% include "core/parciales/juego_grupo.html" %}
+        {% empty %}
+            <li>Sin juegos.</li>
+        {% endfor %}
+    </ul>
+
+    <h4>Pertenencias</h4>
+    <ul>
+        {% for pertenencia in grupo.pertenencia_set.all %}
+            {% include "core/parciales/pertenencia.html" %}
+        {% empty %}
+            <li>Sin pertenencias.</li>
+        {% endfor %}
+    </ul>
+</article>

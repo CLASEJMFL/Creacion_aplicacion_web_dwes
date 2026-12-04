@@ -1,0 +1,8 @@
+
+<span>
+    {{ amistad.usuario_destino.username|capfirst }}
+    — {{ amistad.estado|title }}
+    — {{ amistad.fecha_solicitud|date:'d/m/Y H:i' }}
+    — Aceptación:
+    {{ amistad.fecha_aceptacion|date:'d/m/Y H:i'|default:"Pendiente" }}
+</span>
