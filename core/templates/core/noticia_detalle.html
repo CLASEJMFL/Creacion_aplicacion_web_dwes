@@ -19,74 +19,47 @@
 <hr>
 
 <h3>Contenido de la noticia</h3>
-
 <p>{{ noticia.contenido|linebreaksbr }}</p>
 
 <hr>
 
 <h3>Juego relacionado</h3>
-
-<p>
-    {{ noticia.juego.nombre }}
-</p>
+<p>{{ noticia.juego.nombre }}</p>
 
 <h3>Grupo relacionado</h3>
-
 {% if noticia.grupo %}
-
-    <p>
-        {{ noticia.grupo.nombre }}
-    </p>
-
+    <p>{{ noticia.grupo.nombre }}</p>
     <p>
         <a href="{% url 'grupo_detalle' noticia.grupo.id 'todos' %}">
             Ver todos los roles del grupo
         </a>
     </p>
-
 {% else %}
-
     <p>Esta noticia no pertenece a ningún grupo.</p>
-
 {% endif %}
 
 <hr>
 
 <h3>Reacciones</h3>
-
 <ul>
     {% for reaccion in noticia.reaccion_set.all %}
-        <li>
-            {{ reaccion.usuario.username }}:
-            {{ reaccion.get_tipo_display }}
-        </li>
+        {% include "core/parciales/reaccion.html" %}
     {% empty %}
         <li>Esta noticia todavía no tiene reacciones.</li>
     {% endfor %}
 </ul>
 
 <h3>Comentarios</h3>
-
 <ul>
     {% for comentario in noticia.comentarios.all %}
-
-        <li>
-            <strong>{{ comentario.usuario.username }}</strong>
-            ({{ comentario.fecha|date:'d/m/Y H:i' }}):
-            {{ comentario.contenido }}
-        </li>
-
+        {% include "core/parciales/comentario.html" %}
     {% empty %}
-
         <li>Esta noticia todavía no tiene comentarios.</li>
-
     {% endfor %}
 </ul>
 
 <p>
-    <a href="{% url 'noticias' %}">
-        Volver a las noticias
-    </a>
+    <a href="{% url 'noticias' %}">Volver a las noticias</a>
 </p>
 
 {% endblock %}

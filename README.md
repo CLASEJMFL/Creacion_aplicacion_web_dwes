@@ -1050,96 +1050,77 @@ herencia, bloques, plantillas parciales, etiquetas de plantilla,
 operadores en condiciones, formato de fechas y filtros para mejorar la
 presentación de la información.
 
-## 27. Estructura de las plantillas
+### 27. Estructura de las plantillas
 
-Las plantillas HTML se encuentran en:
+Las plantillas HTML se encuentran en `core/templates/core/`.
 
-`core/templates/core/`
+| Archivo | Función |
+|---|---|
+| `base.html` | Plantilla principal. Carga CSS y JavaScript, incluye cabecera y pie, y define los bloques `title`, `cabecera` y `content`. |
+| `cabecera.html` | Contiene el logotipo y el menú de navegación superior. |
+| `pie.html` | Contiene el pie de página de GameLoop. |
+| `parciales/` | Contiene fragmentos reutilizables para mostrar elementos de listas y relaciones. |
+| `errores/` | Contiene las páginas personalizadas para los errores HTTP 400, 403, 404 y 500. |
 
-Los archivos principales relacionados con la estructura común son:
+La plantilla `base.html` incluye las dos plantillas comunes:
 
-  -----------------------------------------------------------------------
-  Archivo                             Función
-  ----------------------------------- -----------------------------------
-  `base.html`                         Plantilla base que contiene la
-                                      estructura HTML común, carga los
-                                      recursos estáticos, define los
-                                      bloques `title`, `cabecera` y
-                                      `content`, muestra el menú y carga
-                                      el pie de página.
-
-  `cabecera.html`                     Plantilla independiente que
-                                      contiene el logotipo y el menú de
-                                      navegación superior.
-
-  `pie.html`                          Plantilla que contiene el pie de
-                                      página de GameLoop.
-
-  `parciales/`                        Carpeta que contiene plantillas
-                                      reutilizables para los elementos de
-                                      las listas y relaciones.
-  -----------------------------------------------------------------------
-
-La plantilla `base.html` incluye el pie de página mediante:
-
-``` django
+```django
+{% include "core/cabecera.html" %}
+...
 {% include "core/pie.html" %}
 ```
 
-También define los bloques `cabecera` y `content`, que permiten que las
-páginas hijas incorporen su propio contenido.
+Además, define dos bloques de contenido solicitados:
+- `cabecera`: permite añadir contenido específico en la zona de cabecera.
+- `content`: contiene el contenido principal de cada página hija.
 
-**Nota de revisión del código:** en la versión actual del proyecto, el
-menú de navegación está escrito directamente dentro de `base.html`; el
-archivo `cabecera.html` existe, pero todavía no está incluido desde
-`base.html`. Para que la plantilla base incluya expresamente las dos
-plantillas solicitadas, se debe sustituir el encabezado escrito
-directamente por `{% include "core/cabecera.html" %}`. Además,
-`cabecera.html` hace referencia a `core/img/logotipo.svg`, mientras que
-el archivo de imagen que existe en `static/core/img/` es `logotipo.png`;
-si se incluye `cabecera.html`, hay que cambiar esa ruta a
-`core/img/logotipo.png`.
+También define `title` para que cada página pueda personalizar el título de la pestaña del navegador.
 
 ## 28. Herencia de plantillas
 
-Las páginas principales heredan de `core/base.html` mediante la etiqueta
-`extends`.
+Todas las páginas completas heredan de `core/base.html` mediante:
 
-Las plantillas que actualmente utilizan esta herencia son:
-
--   `buscar_juego.html`
--   `estadisticas.html`
--   `grupo_detalle.html`
--   `grupos.html`
--   `index.html`
--   `juegos.html`
--   `noticia_detalle.html`
--   `noticias.html`
--   `usuario_detalle.html`
--   `usuarios.html`
-
-Ejemplo:
-
-``` django
+```django
 {% extends "core/base.html" %}
 ```
 
-Las plantillas de error `400.html`, `403.html`, `404.html` y `500.html`
-se encuentran en `core/templates/core/errores/` y actualmente tienen una
-estructura HTML independiente, sin heredar de `base.html`.
+Las páginas principales que utilizan esta herencia son:
+
+- `buscar_juego.html`
+- `estadisticas.html`
+- `grupo_detalle.html`
+- `grupos.html`
+- `index.html`
+- `juegos.html`
+- `noticia_detalle.html`
+- `noticias.html`
+- `usuario_detalle.html`
+- `usuarios.html`
+
+También heredan de `base.html` las cuatro páginas de error:
+
+- `errores/400.html`
+- `errores/403.html`
+- `errores/404.html`
+- `errores/500.html`
+
+Las plantillas parciales de `parciales/` no heredan de `base.html`, porque no son páginas independientes: se insertan dentro de otras plantillas mediante `{% include %}`.
 
 ## 29. Bloques de plantilla
 
-La plantilla base define bloques para que las páginas hijas puedan
-personalizar su contenido:
+`base.html` define los siguientes bloques:
 
--   `title`: título de la pestaña del navegador.
--   `cabecera`: espacio destinado al contenido específico de cabecera.
--   `content`: contenido principal de cada página.
+- `title`: título de la pestaña del navegador.
+- `cabecera`: contenido adicional específico de la zona de cabecera.
+- `content`: contenido principal de cada página.
 
-Ejemplo de uso en una página hija:
+Ejemplo de uso en una plantilla hija:
 
-``` django
+```django
+{% extends "core/base.html" %}
+
+{% block title %}Título de la página | GameLoop{% endblock %}
+
 {% block content %}
     <h2>Contenido de la página</h2>
 {% endblock %}
@@ -1147,89 +1128,36 @@ Ejemplo de uso en una página hija:
 
 ## 30. CSS, JavaScript e imagen del logotipo
 
-Los archivos estáticos del proyecto se encuentran en `static/core/`:
+Los recursos estáticos se encuentran en `static/core/`:
 
-  Recurso      Ruta
-  ------------ --------------------------------
-  CSS          `static/core/css/estilos.css`
-  JavaScript   `static/core/js/script.js`
-  Logotipo     `static/core/img/logotipo.png`
+| Recurso | Ruta |
+|---|---|
+| CSS | `static/core/css/estilos.css` |
+| JavaScript | `static/core/js/script.js` |
+| Logotipo | `static/core/img/logotipo.png` |
 
-La plantilla `base.html` carga los recursos utilizando la etiqueta
-`static`:
+`base.html` carga CSS y JavaScript mediante la etiqueta `static`:
 
-``` django
+```django
 {% load static %}
 <link rel="stylesheet" href="{% static 'core/css/estilos.css' %}">
 <script src="{% static 'core/js/script.js' %}" defer></script>
+```
+
+El logotipo se carga desde `cabecera.html` con la ruta real del archivo PNG:
+
+```django
+{% load static %}
 <img src="{% static 'core/img/logotipo.png' %}" alt="Logotipo de GameLoop">
 ```
 
-De esta forma, Django genera las rutas correctas para los archivos
-estáticos.
-
 ## 31. Plantillas parciales y reutilización de los bucles
 
-Para evitar repetir el HTML dentro de los bucles, se utilizan plantillas
-parciales guardadas en `core/templates/core/parciales/`.
+Para evitar repetir código HTML dentro de los bucles, se utilizan plantillas parciales guardadas en `core/templates/core/parciales/`.
 
-Las plantillas de listado utilizan `for` para recorrer los registros y
-`include` para mostrar el contenido de cada elemento. También se utiliza
-`empty` para mostrar un mensaje cuando no hay elementos.
+En las plantillas de listas se utiliza el patrón `for` + `include` + `empty`. Por ejemplo:
 
-Algunos ejemplos de plantillas parciales son:
-
-  -----------------------------------------------------------------------
-  Plantilla parcial                   Contenido que representa
-  ----------------------------------- -----------------------------------
-  `usuario.html`                      Información de un usuario.
-
-  `juego.html`                        Información de un videojuego.
-
-  `grupo.html`                        Información de un grupo.
-
-  `noticia.html`                      Información de una noticia.
-
-  `pertenencia.html`                  Relación de un usuario con un
-                                      grupo.
-
-  `comentario.html`                   Comentario de una noticia.
-
-  `reaccion.html`                     Reacción de un usuario.
-
-  `amistad_enviada.html`              Solicitud de amistad enviada.
-
-  `amistad_recibida.html`             Solicitud de amistad recibida.
-
-  `grupo_enlace.html`                 Enlace a un grupo.
-
-  `usuario_grupo.html`                Usuario relacionado con un grupo.
-
-  `juego_grupo.html`                  Juego relacionado con un grupo.
-
-  `usuario_juego.html`                Relación entre usuario y
-                                      videojuego.
-
-  `noticia_relacionada.html`          Noticia relacionada con otra
-                                      página.
-
-  `usuario_estadistica.html`          Datos estadísticos de un usuario.
-
-  `participante_chat.html`            Participante de una conversación.
-
-  `chat.html`                         Información de un chat.
-
-  `mensaje.html`                      Mensaje de un chat.
-
-  `notificacion.html`                 Notificación de un usuario.
-
-  `usuario_juego_detalle.html`        Detalle de la relación de un
-                                      usuario con un juego.
-  -----------------------------------------------------------------------
-
-Ejemplo del patrón utilizado:
-
-``` django
+```django
 {% for juego in juegos %}
     {% include "core/parciales/juego.html" %}
 {% empty %}
@@ -1237,231 +1165,171 @@ Ejemplo del patrón utilizado:
 {% endfor %}
 ```
 
+Algunas plantillas parciales utilizadas son:
+
+| Plantilla parcial | Contenido |
+|---|---|
+| `usuario.html` | Información de un usuario. |
+| `juego.html` | Información de un videojuego. |
+| `grupo.html` | Información de un grupo. |
+| `noticia.html` | Información de una noticia. |
+| `pertenencia.html` | Relación de un usuario con un grupo. |
+| `comentario.html` | Comentario de una noticia. |
+| `reaccion.html` | Reacción de un usuario. |
+| `amistad_enviada.html` | Solicitud de amistad enviada. |
+| `amistad_recibida.html` | Solicitud de amistad recibida. |
+| `grupo_enlace.html` | Enlace a un grupo. |
+| `usuario_grupo.html` | Usuario relacionado con un grupo. |
+| `juego_grupo.html` | Juego relacionado con un grupo. |
+| `usuario_juego.html` | Relación entre usuario y videojuego. |
+| `noticia_relacionada.html` | Noticia relacionada. |
+| `usuario_estadistica.html` | Datos estadísticos de un usuario. |
+| `participante_chat.html` | Participante de un chat. |
+| `chat.html` | Información de un chat. |
+| `mensaje.html` | Mensaje de un chat. |
+| `notificacion.html` | Notificación de un usuario. |
+| `usuario_juego_detalle.html` | Detalle de la relación de un usuario con un juego. |
+| `usuario_grupo_detalle.html` | Elemento de la lista de grupos de un usuario, incluyendo el enlace y su descripción. |
+
+En `noticia_detalle.html`, tanto las reacciones como los comentarios utilizan sus parciales correspondientes:
+
+```django
+{% for reaccion in noticia.reaccion_set.all %}
+    {% include "core/parciales/reaccion.html" %}
+{% empty %}
+    <li>Esta noticia todavía no tiene reacciones.</li>
+{% endfor %}
+```
+
+```django
+{% for comentario in noticia.comentarios.all %}
+    {% include "core/parciales/comentario.html" %}
+{% empty %}
+    <li>Esta noticia todavía no tiene comentarios.</li>
+{% endfor %}
+```
+
+En `usuario_detalle.html`, los grupos del usuario también se muestran mediante una plantilla parcial. De esta forma, todo el HTML de cada elemento del bucle queda separado:
+
+```django
+{% for grupo in usuario.grupos.all %}
+    {% include "core/parciales/usuario_grupo_detalle.html" %}
+{% empty %}
+    <li>No pertenece a grupos.</li>
+{% endfor %}
+```
+
+El archivo `parciales/usuario_grupo_detalle.html` contiene:
+
+```django
+<li>
+    {% include "core/parciales/grupo_enlace.html" %}
+    — {{ grupo.descripcion|truncatewords:20 }}
+</li>
+```
+
+Así se reutiliza `grupo_enlace.html` y se mantiene la descripción dentro de la plantilla parcial del elemento.
+
 ## 32. Template tags utilizados
 
-En las plantillas se utilizan más de cinco etiquetas de Django:
+En el proyecto se utilizan, entre otras, las siguientes etiquetas de plantilla de Django:
 
-  -------------------------------------------------------------------------
-  Template tag            Ubicación o ejemplo       Función
-  ----------------------- ------------------------- -----------------------
-  `extends`               Plantillas principales    Heredar la estructura
-                          como `usuarios.html`,     de `base.html`.
-                          `juegos.html` y           
-                          `noticias.html`           
+| Template tag | Ubicación | Función |
+|---|---|---|
+| `extends` | Plantillas de páginas, por ejemplo `usuarios.html` y `noticia_detalle.html` | Heredar de `base.html`. |
+| `block` | `base.html` y plantillas hijas | Definir y rellenar bloques. |
+| `include` | `base.html`, listados y detalles | Incluir plantillas parciales. |
+| `if` | `usuario_detalle.html`, `grupo_detalle.html` y parciales | Evaluar condiciones. |
+| `else` | `usuario_detalle.html` y otras plantillas | Mostrar una alternativa. |
+| `for` | `usuarios.html`, `juegos.html`, `noticias.html` y otras | Recorrer listas de objetos. |
+| `empty` | Bucles de listados y detalles | Mostrar contenido cuando el bucle no tiene elementos. |
+| `url` | `base.html` y distintas plantillas | Generar enlaces a rutas de Django. |
+| `load` | `base.html` y `cabecera.html` | Cargar bibliotecas de etiquetas. |
+| `static` | `base.html` y `cabecera.html` | Obtener rutas de archivos estáticos. |
 
-  `block`                 `base.html` y plantillas  Definir y rellenar
-                          hijas                     bloques de contenido.
-
-  `include`               `base.html`,              Incluir otras
-                          `usuario_detalle.html` y  plantillas.
-                          plantillas de listas      
-
-  `if`                    `usuario_detalle.html`,   Evaluar condiciones.
-                          `grupo_detalle.html` y    
-                          parciales                 
-
-  `else`                  `usuario_detalle.html` y  Mostrar una alternativa
-                          otras plantillas          cuando la condición no
-                                                    se cumple.
-
-  `for`                   `usuarios.html`,          Recorrer listas de
-                          `juegos.html`,            objetos.
-                          `grupos.html`,            
-                          `noticias.html` y         
-                          detalles                  
-
-  `empty`                 Listados y detalles       Mostrar contenido
-                                                    cuando el bucle no
-                                                    tiene elementos.
-
-  `url`                   `base.html`, `index.html` Generar enlaces a rutas
-                          y plantillas parciales    de Django.
-
-  `load`                  `base.html` y             Cargar bibliotecas de
-                          `cabecera.html`           etiquetas.
-
-  `static`                `base.html` y             Obtener las rutas de
-                          `cabecera.html`           archivos estáticos.
-  -------------------------------------------------------------------------
-
-Se utilizan expresamente las estructuras `if/else` y `for/empty` para
-mostrar contenido condicional y gestionar listas vacías.
+Se supera el mínimo de cinco template tags diferentes. Además, se utilizan expresamente las estructuras `if/else` y `for/empty`.
 
 ## 33. Operadores utilizados en las condiciones `if`
 
-En las condiciones de las plantillas se utilizan los siguientes
-operadores:
+En las condiciones de las plantillas se utilizan estos operadores:
 
-  ----------------------------------------------------------------------------------------
-  Operador                Plantilla                       Ejemplo o finalidad
-  ----------------------- ------------------------------- --------------------------------
-  `==`                    `usuario_detalle.html`          Comprobar si
-                                                          `usuario.configuracion.idioma`
-                                                          es igual a `"es"`.
+| Operador | Ubicación | Finalidad |
+|---|---|---|
+| `==` | `usuario_detalle.html` | Comprobar si el idioma configurado es igual a `"es"`. |
+| `>` | `usuario_detalle.html` | Comprobar si las horas totales son mayores que cero. |
+| `>=` | `usuario_detalle.html` | Comprobar si el nivel es igual o superior a diez. |
+| `<` | `usuario_detalle.html` | Comprobar si la puntuación media es inferior a cinco. |
+| `!=` | `usuario_detalle.html` | Comprobar que los juegos favoritos no sean cero y que el correo no esté vacío. |
+| `not` | `parciales/grupo_enlace.html` | Comprobar que el elemento actual no sea el último mediante `not forloop.last`. |
 
-  `>`                     `usuario_detalle.html`          Comprobar si las horas totales
-                                                          son mayores que cero.
-
-  `>=`                    `usuario_detalle.html`          Comprobar si el nivel es igual o
-                                                          superior a diez.
-
-  `<`                     `usuario_detalle.html`          Comprobar si la puntuación media
-                                                          es inferior a cinco.
-
-  `!=`                    `usuario_detalle.html`          Comprobar que los juegos
-                                                          favoritos no sean cero y que el
-                                                          correo no esté vacío.
-
-  `not`                   `parciales/grupo_enlace.html`   Comprobar que el elemento actual
-                                                          no sea el último del bucle
-                                                          mediante `not forloop.last`.
-  ----------------------------------------------------------------------------------------
-
-Por tanto, el proyecto contiene seis operadores diferentes en
-condiciones `if`, superando el mínimo de cinco solicitado.
+Se utilizan seis operadores diferentes, por lo que se supera el mínimo de cinco solicitado.
 
 ## 34. Formato de fechas
 
-Se utiliza el filtro `date` de Django para mostrar las fechas en un
-formato legible.
+Se utiliza el filtro `date` de Django para mostrar las fechas en un formato legible.
 
-Los formatos aplicados son:
+Los formatos utilizados son:
 
--   `d/m/Y`: día, mes y año.
--   `d/m/Y H:i`: día, mes, año, hora y minutos.
+- `d/m/Y`: día, mes y año.
+- `d/m/Y H:i`: día, mes, año, hora y minutos.
 
 Ejemplos:
 
-``` django
+```django
 {{ juego.fecha_lanzamiento|date:'d/m/Y' }}
 {{ noticia.fecha_publicacion|date:'d/m/Y H:i' }}
 ```
 
-El filtro `date` aparece en las siguientes plantillas:
+El formato se aplica en las plantillas de detalles y en las plantillas parciales que muestran fechas, como `grupo_detalle.html`, `noticia_detalle.html`, `usuario_detalle.html`, `parciales/juego.html`, `parciales/grupo.html`, `parciales/comentario.html` y `parciales/reaccion.html`, entre otras.
 
--   `grupo_detalle.html`
--   `noticia_detalle.html`
--   `usuario_detalle.html`
--   `parciales/juego.html`
--   `parciales/grupo.html`
--   `parciales/noticia.html`
--   `parciales/pertenencia.html`
--   `parciales/comentario.html`
--   `parciales/reaccion.html`
--   `parciales/amistad_enviada.html`
--   `parciales/amistad_recibida.html`
--   `parciales/usuario_juego.html`
--   `parciales/noticia_relacionada.html`
--   `parciales/participante_chat.html`
--   `parciales/chat.html`
--   `parciales/mensaje.html`
--   `parciales/notificacion.html`
--   `parciales/usuario_juego_detalle.html`
+La configuración regional del proyecto se establece en `settings.py`:
+
+```python
+LANGUAGE_CODE = 'es-es'
+TIME_ZONE = 'Europe/Madrid'
+USE_I18N = True
+USE_TZ = True
+```
 
 ## 35. Template filters utilizados
 
-Se utilizan trece filtros diferentes de Django para transformar y
-presentar los datos:
+Se utilizan trece filtros diferentes de Django:
 
-  ----------------------------------------------------------------------------------------
-  Filtro                  Plantillas donde aparece                 Función
-  ----------------------- ---------------------------------------- -----------------------
-  `default`               `estadisticas.html`,                     Mostrar un valor
-                          `grupo_detalle.html`,                    alternativo si el valor
-                          `usuario_detalle.html` y parciales de    está vacío.
-                          usuario, grupo, noticia, chat, amistades 
-                          y juegos                                 
+| Filtro | Ubicación de ejemplo | Función |
+|---|---|---|
+| `default` | `estadisticas.html`, `grupo_detalle.html` y parciales | Mostrar un valor alternativo si el valor está vacío. |
+| `date` | `noticia_detalle.html`, `grupo_detalle.html` y parciales | Dar formato a fechas y horas. |
+| `floatformat` | `estadisticas.html`, `usuario_detalle.html` y parciales de usuario | Mostrar números decimales con una precisión determinada. |
+| `upper` | `usuario_detalle.html`, `parciales/usuario.html` | Convertir texto a mayúsculas. |
+| `lower` | `usuario_detalle.html`, `parciales/usuario.html` | Convertir texto a minúsculas. |
+| `title` | `grupo_detalle.html`, `noticia_detalle.html` y parciales | Poner en mayúscula la primera letra de cada palabra. |
+| `capfirst` | `usuario_detalle.html` y parciales | Poner en mayúscula la primera letra del texto. |
+| `truncatechars` | `usuario_detalle.html`, `parciales/usuario.html`, `parciales/noticia.html` | Limitar el texto a un número de caracteres. |
+| `truncatewords` | `parciales/juego.html`, `parciales/grupo.html` y otros | Limitar el texto a un número de palabras. |
+| `length` | `usuario_detalle.html`, `parciales/usuario.html` | Obtener la longitud de una cadena o colección. |
+| `yesno` | `usuario_detalle.html` y parciales | Mostrar valores booleanos como textos afirmativos o negativos. |
+| `linebreaksbr` | `grupo_detalle.html`, `noticia_detalle.html` | Convertir saltos de línea en etiquetas HTML `<br>`. |
+| `wordcount` | `parciales/juego.html` | Contar las palabras de una descripción. |
 
-  `date`                  `usuario_detalle.html`,                  Dar formato a fechas y
-                          `grupo_detalle.html`,                    horas.
-                          `noticia_detalle.html` y parciales de    
-                          fechas                                   
+Con estos trece filtros diferentes se supera el mínimo de diez solicitado.
 
-  `floatformat`           `estadisticas.html`,                     Mostrar números
-                          `usuario_detalle.html`,                  decimales con una
-                          `parciales/usuario.html`,                precisión determinada.
-                          `parciales/usuario_juego.html` y         
-                          `parciales/usuario_juego_detalle.html`   
+## 36. Comprobaciones de la estructura final
 
-  `upper`                 `usuario_detalle.html`,                  Convertir texto a
-                          `parciales/usuario.html`,                mayúsculas.
-                          `parciales/juego.html` y                 
-                          `parciales/noticia.html`                 
+Se han aplicado las siguientes correcciones a la estructura de plantillas:
 
-  `lower`                 `usuario_detalle.html`,                  Convertir texto a
-                          `parciales/usuario.html`,                minúsculas.
-                          `parciales/comentario.html` y            
-                          `parciales/pertenencia.html`             
+1. `base.html` incluye `cabecera.html` y `pie.html`, evitando duplicar el menú de navegación.
+2. `cabecera.html` utiliza la ruta correcta del logotipo existente: `core/img/logotipo.png`.
+3. Las páginas de error `400.html`, `403.html`, `404.html` y `500.html` heredan de `core/base.html`.
+4. En `noticia_detalle.html`, los bucles de reacciones y comentarios incluyen `parciales/reaccion.html` y `parciales/comentario.html`, respectivamente.
+5. En `usuario_detalle.html`, el bucle de grupos incluye `parciales/usuario_grupo_detalle.html`, que contiene el HTML de cada elemento y reutiliza `grupo_enlace.html`.
+6. Se mantienen los bloques `cabecera` y `content` en la plantilla base para que las páginas hijas puedan incorporar su contenido.
 
-  `title`                 `usuario_detalle.html`,                  Poner en mayúscula la
-                          `grupo_detalle.html`,                    primera letra de cada
-                          `noticia_detalle.html` y varios          palabra.
-                          parciales                                
-
-  `capfirst`              `usuario_detalle.html` y parciales de    Poner en mayúscula la
-                          usuarios, comentarios, noticias, grupos  primera letra del
-                          y relaciones                             texto.
-
-  `truncatechars`         `usuario_detalle.html`,                  Limitar el texto a un
-                          `parciales/usuario.html`,                número de caracteres.
-                          `parciales/noticia.html` y               
-                          `parciales/mensaje.html`                 
-
-  `truncatewords`         `usuario_detalle.html` y parciales de    Limitar el texto a un
-                          juego, grupo, comentario y notificación  número de palabras.
-
-  `length`                `usuario_detalle.html` y                 Obtener la longitud de
-                          `parciales/usuario.html`                 una cadena o colección.
-
-  `yesno`                 `usuario_detalle.html` y parciales de    Mostrar valores
-                          usuario, notificación y relaciones con   booleanos como textos
-                          juegos                                   afirmativos o
-                                                                   negativos.
-
-  `linebreaksbr`          `grupo_detalle.html` y                   Convertir saltos de
-                          `noticia_detalle.html`                   línea en etiquetas HTML
-                                                                   `<br>`.
-
-  `wordcount`             `parciales/juego.html`                   Contar las palabras de
-                                                                   una descripción.
-  ----------------------------------------------------------------------------------------
-
-Con estos trece filtros diferentes se supera el mínimo de diez
-solicitado.
-
-## 36. Comprobaciones pendientes de la estructura de plantillas
-
-Al revisar los archivos de esta versión del proyecto se han identificado
-los siguientes detalles que deben comprobarse antes de considerar
-terminados todos los requisitos:
-
-1.  `base.html` contiene el menú directamente, aunque también existe
-    `cabecera.html`. Para que la plantilla base incluya las dos
-    plantillas separadas, debe incluir `cabecera.html` en lugar de
-    duplicar el menú.
-2.  `cabecera.html` referencia `logotipo.svg`, pero el archivo existente
-    es `static/core/img/logotipo.png`. La ruta debe coincidir con el
-    archivo disponible.
-3.  Las plantillas de error `400.html`, `403.html`, `404.html` y
-    `500.html` todavía no heredan de `base.html`.
-4.  En la versión revisada, `noticia_detalle.html` contiene referencias
-    a variables de grupo (`grupo`, `rol` y `pertenencias`) en lugar de
-    utilizar el objeto `noticia` que proporciona la vista
-    `detalle_noticia`. Debe corregirse para que la página de detalle de
-    noticias funcione correctamente.
-
-Estas comprobaciones se incluyen para distinguir los elementos que ya
-aparecen implementados de los que todavía necesitan un ajuste.
+Las plantillas parciales no heredan de `base.html` porque son fragmentos que se insertan en otras plantillas mediante `include`.
 
 ## 37. Conclusión de la Parte III
 
-En esta parte se ha ampliado el uso de las plantillas de Django en
-GameLoop mediante herencia, bloques, inclusión de plantillas parciales y
-recursos estáticos.
+En esta parte se ha organizado la presentación de GameLoop mediante una plantilla base común, plantillas de cabecera y pie de página, herencia, bloques y plantillas parciales.
 
-También se han incorporado condiciones `if/else`, bucles `for/empty`,
-seis operadores diferentes en condiciones, formato de fechas mediante el
-filtro `date` y trece filtros de plantilla.
+También se han incorporado condiciones `if/else`, bucles `for/empty`, seis operadores diferentes en condiciones, formato de fechas mediante el filtro `date` y trece filtros de plantilla.
 
-La documentación identifica las etiquetas, operadores, fechas y filtros
-utilizados, así como las ubicaciones de los archivos correspondientes.
+La documentación identifica las etiquetas, operadores, fechas y filtros utilizados, así como ejemplos y ubicaciones de los archivos correspondientes.

@@ -1,14 +1,12 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <title></title>
-        <meta name="description" content="">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-    </head>
-    <body>
-        <h1>Error 404</h1>
-        <h2>El servidor no encontro la pagina que estas buscando.</h2>
-    </body>
-</html>
+
+{% extends "core/base.html" %}
+
+{% block title %}Error 404 | GameLoop{% endblock %}
+
+{% block content %}
+<section class="pagina-error">
+    <h1>Error 404</h1>
+    <p>No se ha encontrado la página que estás buscando.</p>
+    <p><a href="{% url 'index' %}">Volver al inicio</a></p>
+</section>
+{% endblock %}

@@ -5,12 +5,12 @@
     <div class="contenedor-cabecera">
 
         <a href="{% url 'index' %}" class="logo">
-            <img src="{% static 'core/img/logotipo.svg' %}"
+            <img src="{% static 'core/img/logotipo.png' %}"
                  alt="Logotipo de GameLoop">
             <span>GameLoop</span>
         </a>
 
-        <nav class="menu">
+        <nav class="menu" aria-label="Navegación principal">
             <a href="{% url 'index' %}">Inicio</a>
             <a href="{% url 'usuarios' %}">Usuarios</a>
             <a href="{% url 'juegos' %}">Juegos</a>
