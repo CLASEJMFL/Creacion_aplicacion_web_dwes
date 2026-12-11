@@ -1,0 +1,66 @@
+
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Gestión de grupos</h1>
+    <p>Consulta, busca y administra los grupos de GameLoop.</p>
+
+    <a href="{% url 'crear_grupo' %}" class="btn btn-success mb-3">
+        Crear grupo
+    </a>
+
+    <form method="get" class="card card-body mb-4">
+        <h5>Buscar grupos</h5>
+        {{ formulario.as_p }}
+        <button type="submit" class="btn btn-primary">
+            Buscar
+        </button>
+        <a href="{% url 'crud_grupos' %}" class="btn btn-secondary mt-2">
+            Limpiar búsqueda
+        </a>
+    </form>
+
+    {% if grupos %}
+        <div class="row">
+            {% for grupo in grupos %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        {% if grupo.imagen %}
+                            <img src="{{ grupo.imagen }}"
+                                 class="card-img-top"
+                                 alt="Imagen de {{ grupo.nombre }}"
+                                 style="height: 180px; object-fit: cover;">
+                        {% endif %}
+
+                        <div class="card-body">
+                            <h5 class="card-title">{{ grupo.nombre }}</h5>
+                            <p class="card-text">{{ grupo.descripcion }}</p>
+                            <p>
+                                <strong>Fecha de creación:</strong>
+                                {{ grupo.fecha_creacion|date:"d/m/Y" }}
+                            </p>
+                            <p>
+                                <strong>Juegos:</strong>
+                                {{ grupo.juegos.count }}
+                            </p>
+
+                            <a href="{% url 'editar_grupo' grupo.id %}"
+                               class="btn btn-warning btn-sm">
+                                Editar
+                            </a>
+
+                            <a href="{% url 'eliminar_grupo' grupo.id %}"
+                               class="btn btn-danger btn-sm">
+                                Eliminar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No se han encontrado grupos.</p>
+    {% endif %}
+</div>
+{% endblock %}
