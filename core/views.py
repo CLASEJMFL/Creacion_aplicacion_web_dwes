@@ -1,8 +1,9 @@
 
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Count, Avg, Sum, Q
 
 from .models import Usuario, Juego, Grupo, Pertenencia, Noticia
+from .forms import NoticiaForm, NoticiaBusquedaForm
 
 
 # ============================================================
@@ -699,4 +700,98 @@ def error_500(request):
         request,
         "core/errores/500.html",
         status=500,
+    )
+
+# ==========================================
+# CRUD DE NOTICIAS
+# ==========================================
+
+def crud_noticias(request):
+    formulario = NoticiaBusquedaForm(request.GET)
+
+    noticias = (
+        Noticia.objects
+        .select_related("autor", "grupo", "juego")
+        .order_by("-fecha_publicacion")
+    )
+
+    if formulario.is_valid():
+        titulo = formulario.cleaned_data.get("titulo")
+        autor = formulario.cleaned_data.get("autor")
+        juego = formulario.cleaned_data.get("juego")
+
+        if titulo:
+            noticias = noticias.filter(titulo__icontains=titulo)
+
+        if autor:
+            noticias = noticias.filter(autor=autor)
+
+        if juego:
+            noticias = noticias.filter(juego=juego)
+
+    return render(
+        request,
+        "core/crud_noticias/lista.html",
+        {
+            "formulario": formulario,
+            "noticias": noticias,
+        }
+    )
+
+
+def crear_noticia(request):
+    if request.method == "POST":
+        formulario = NoticiaForm(request.POST)
+
+        if formulario.is_valid():
+            formulario.save()
+            return redirect("crud_noticias")
+    else:
+        formulario = NoticiaForm()
+
+    return render(
+        request,
+        "core/crud_noticias/formulario.html",
+        {
+            "formulario": formulario,
+            "titulo": "Crear noticia",
+        }
+    )
+
+
+def editar_noticia(request, noticia_id):
+    noticia = get_object_or_404(Noticia, pk=noticia_id)
+
+    if request.method == "POST":
+        formulario = NoticiaForm(request.POST, instance=noticia)
+
+        if formulario.is_valid():
+            formulario.save()
+            return redirect("crud_noticias")
+    else:
+        formulario = NoticiaForm(instance=noticia)
+
+    return render(
+        request,
+        "core/crud_noticias/formulario.html",
+        {
+            "formulario": formulario,
+            "titulo": "Editar noticia",
+        }
+    )
+
+
+def eliminar_noticia(request, noticia_id):
+    noticia = get_object_or_404(Noticia, pk=noticia_id)
+
+    if request.method == "POST":
+        noticia.delete()
+        return redirect("crud_noticias")
+
+    return render(
+        request,
+        "core/crud_noticias/eliminar.html",
+        {
+            "noticia": noticia,
+        }
     )
