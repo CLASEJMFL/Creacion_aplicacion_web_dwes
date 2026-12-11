@@ -1,0 +1,56 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Noticias</h1>
+    <p>Administra las noticias de GameLoop.</p>
+
+    <a href="{% url 'crear_noticia' %}" class="btn btn-primary mb-3">
+        Crear noticia
+    </a>
+
+    <h2>Buscar noticias</h2>
+
+    <form method="get" class="mb-4">
+        {% csrf_token %}
+        {{ formulario.as_p }}
+        <button type="submit" class="btn btn-primary">Buscar</button>
+        <a href="{% url 'crud_noticias' %}" class="btn btn-secondary">Limpiar</a>
+    </form>
+
+    <h2>Listado de noticias</h2>
+
+    {% for noticia in noticias %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h3 class="card-title">{{ noticia.titulo }}</h3>
+
+                <p>{{ noticia.contenido|truncatewords:40 }}</p>
+
+                <p>
+                    <strong>Autor:</strong> {{ noticia.autor.username }}<br>
+                    <strong>Juego:</strong> {{ noticia.juego.nombre }}<br>
+                    <strong>Grupo:</strong>
+                    {% if noticia.grupo %}
+                        {{ noticia.grupo.nombre }}
+                    {% else %}
+                        Sin grupo
+                    {% endif %}
+                    <br>
+                    <strong>Publicada:</strong> {{ noticia.fecha_publicacion|date:"d/m/Y H:i" }}
+                </p>
+
+                <a href="{% url 'editar_noticia' noticia.id %}" class="btn btn-warning">
+                    Editar
+                </a>
+
+                <a href="{% url 'eliminar_noticia' noticia.id %}" class="btn btn-danger">
+                    Eliminar
+                </a>
+            </div>
+        </div>
+    {% empty %}
+        <p>No hay noticias registradas.</p>
+    {% endfor %}
+</div>
+{% endblock %}

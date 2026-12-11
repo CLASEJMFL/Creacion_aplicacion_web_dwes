@@ -1,6 +1,6 @@
 
 from django import forms
-from .models import Juego, Grupo
+from .models import Juego, Grupo, Noticia, Usuario
 
 
 GENEROS = [
@@ -15,30 +15,22 @@ GENEROS = [
 ]
 
 
-# =========================
-# FORMULARIO DE JUEGOS
-# =========================
+# ==========================================
+# FORMULARIOS DE JUEGOS
+# ==========================================
 
 class JuegoForm(forms.ModelForm):
-
     genero = forms.ChoiceField(
         choices=[("", "Selecciona un género")] + GENEROS,
-        widget=forms.Select(attrs={
-            "class": "form-control"
-        })
+        widget=forms.Select(attrs={"class": "form-control"})
     )
 
     class Meta:
         model = Juego
         fields = [
-            "nombre",
-            "descripcion",
-            "genero",
-            "imagen",
-            "fecha_lanzamiento",
-            "plataformas",
+            "nombre", "descripcion", "genero",
+            "imagen", "fecha_lanzamiento", "plataformas"
         ]
-
         widgets = {
             "nombre": forms.TextInput(attrs={
                 "class": "form-control",
@@ -46,8 +38,7 @@ class JuegoForm(forms.ModelForm):
             }),
             "descripcion": forms.Textarea(attrs={
                 "class": "form-control",
-                "rows": 4,
-                "placeholder": "Descripción del videojuego"
+                "rows": 4
             }),
             "imagen": forms.URLInput(attrs={
                 "class": "form-control",
@@ -65,28 +56,20 @@ class JuegoForm(forms.ModelForm):
 
     def clean_nombre(self):
         nombre = self.cleaned_data.get("nombre", "").strip()
-
         if len(nombre) < 3:
             raise forms.ValidationError(
                 "El nombre debe tener al menos 3 caracteres."
             )
-
         return nombre
 
     def clean_genero(self):
         genero = self.cleaned_data.get("genero")
-        generos_validos = [valor for valor, etiqueta in GENEROS]
-
-        if genero not in generos_validos:
-            raise forms.ValidationError(
-                "Debes seleccionar un género válido."
-            )
-
+        if genero not in [valor for valor, etiqueta in GENEROS]:
+            raise forms.ValidationError("Debes seleccionar un género válido.")
         return genero
 
 
 class JuegoBusquedaForm(forms.Form):
-
     nombre = forms.CharField(
         required=False,
         label="Nombre del juego",
@@ -95,16 +78,12 @@ class JuegoBusquedaForm(forms.Form):
             "placeholder": "Buscar por nombre"
         })
     )
-
     genero = forms.ChoiceField(
         required=False,
         label="Género",
         choices=[("", "Todos los géneros")] + GENEROS,
-        widget=forms.Select(attrs={
-            "class": "form-control"
-        })
+        widget=forms.Select(attrs={"class": "form-control"})
     )
-
     fecha_lanzamiento = forms.DateField(
         required=False,
         label="Fecha de lanzamiento",
@@ -115,16 +94,14 @@ class JuegoBusquedaForm(forms.Form):
     )
 
 
-# =========================
-# FORMULARIO DE GRUPOS
-# =========================
+# ==========================================
+# FORMULARIOS DE GRUPOS
+# ==========================================
 
 class GrupoForm(forms.ModelForm):
-
     class Meta:
         model = Grupo
         fields = ["nombre", "descripcion", "imagen", "juegos"]
-
         widgets = {
             "nombre": forms.TextInput(attrs={
                 "class": "form-control",
@@ -132,8 +109,7 @@ class GrupoForm(forms.ModelForm):
             }),
             "descripcion": forms.Textarea(attrs={
                 "class": "form-control",
-                "rows": 4,
-                "placeholder": "Describe el grupo"
+                "rows": 4
             }),
             "imagen": forms.URLInput(attrs={
                 "class": "form-control",
@@ -144,35 +120,24 @@ class GrupoForm(forms.ModelForm):
 
     def clean_nombre(self):
         nombre = self.cleaned_data.get("nombre", "").strip()
-
         if len(nombre) < 3:
             raise forms.ValidationError(
                 "El nombre del grupo debe tener al menos 3 caracteres."
             )
-
         return nombre
 
 
 class GrupoBusquedaForm(forms.Form):
-
     nombre = forms.CharField(
         required=False,
         label="Nombre del grupo",
-        widget=forms.TextInput(attrs={
-            "class": "form-control",
-            "placeholder": "Buscar por nombre"
-        })
+        widget=forms.TextInput(attrs={"class": "form-control"})
     )
-
     descripcion = forms.CharField(
         required=False,
         label="Descripción",
-        widget=forms.TextInput(attrs={
-            "class": "form-control",
-            "placeholder": "Buscar en la descripción"
-        })
+        widget=forms.TextInput(attrs={"class": "form-control"})
     )
-
     fecha_creacion = forms.DateField(
         required=False,
         label="Fecha de creación",
@@ -180,4 +145,69 @@ class GrupoBusquedaForm(forms.Form):
             "class": "form-control",
             "type": "date"
         })
+    )
+
+
+# ==========================================
+# FORMULARIOS DE NOTICIAS
+# ==========================================
+
+class NoticiaForm(forms.ModelForm):
+    class Meta:
+        model = Noticia
+        fields = ["titulo", "contenido", "autor", "grupo", "juego"]
+        widgets = {
+            "titulo": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Título de la noticia"
+            }),
+            "contenido": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 5,
+                "placeholder": "Escribe el contenido de la noticia"
+            }),
+            "autor": forms.Select(attrs={"class": "form-select"}),
+            "grupo": forms.Select(attrs={"class": "form-select"}),
+            "juego": forms.Select(attrs={"class": "form-select"}),
+        }
+
+    def clean_titulo(self):
+        titulo = self.cleaned_data.get("titulo", "").strip()
+        if len(titulo) < 5:
+            raise forms.ValidationError(
+                "El título debe tener al menos 5 caracteres."
+            )
+        return titulo
+
+    def clean_contenido(self):
+        contenido = self.cleaned_data.get("contenido", "").strip()
+        if len(contenido) < 20:
+            raise forms.ValidationError(
+                "El contenido debe tener al menos 20 caracteres."
+            )
+        return contenido
+
+
+class NoticiaBusquedaForm(forms.Form):
+    titulo = forms.CharField(
+        required=False,
+        label="Título",
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "placeholder": "Buscar por título"
+        })
+    )
+    autor = forms.ModelChoiceField(
+        queryset=Usuario.objects.order_by("username"),
+        required=False,
+        label="Autor",
+        empty_label="Todos los autores",
+        widget=forms.Select(attrs={"class": "form-select"})
+    )
+    juego = forms.ModelChoiceField(
+        queryset=Juego.objects.order_by("nombre"),
+        required=False,
+        label="Juego",
+        empty_label="Todos los juegos",
+        widget=forms.Select(attrs={"class": "form-select"})
     )

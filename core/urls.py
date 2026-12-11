@@ -1,3 +1,4 @@
+
 from django.urls import path, re_path
 from . import views
 
@@ -19,7 +20,7 @@ urlpatterns = [
 
     path("grupos/", views.lista_grupos, name="grupos"),
     path(
-        "grupos/<int:grupo_id>/<str:rol>/",
+        "grupos/<int:grupo_id>/",
         views.detalle_grupo,
         name="grupo_detalle",
     ),
@@ -33,11 +34,7 @@ urlpatterns = [
 
     path("estadisticas/", views.estadisticas, name="estadisticas"),
 
-    path(
-        "buscar/<str:termino>/",
-        views.buscar_juego,
-        name="buscar_juego",
-    ),
+    path("buscar/<str:termino>/", views.buscar_juego, name="buscar_juego"),
     re_path(
         r"^buscar-regex/(?P<termino>[a-zA-Z0-9_-]+)/$",
         views.buscar_juego,
@@ -45,19 +42,11 @@ urlpatterns = [
     ),
 
     # ==========================================
-    # CRUD DE JUEGOS
+    # CRUD JUEGOS
     # ==========================================
 
-    path(
-        "crud/juegos/",
-        views.crud_juegos,
-        name="crud_juegos",
-    ),
-    path(
-        "crud/juegos/crear/",
-        views.crear_juego,
-        name="crear_juego",
-    ),
+    path("crud/juegos/", views.crud_juegos, name="crud_juegos"),
+    path("crud/juegos/crear/", views.crear_juego, name="crear_juego"),
     path(
         "crud/juegos/editar/<int:juego_id>/",
         views.editar_juego,
@@ -70,19 +59,11 @@ urlpatterns = [
     ),
 
     # ==========================================
-    # CRUD DE GRUPOS
+    # CRUD GRUPOS
     # ==========================================
 
-    path(
-        "crud/grupos/",
-        views.crud_grupos,
-        name="crud_grupos",
-    ),
-    path(
-        "crud/grupos/crear/",
-        views.crear_grupo,
-        name="crear_grupo",
-    ),
+    path("crud/grupos/", views.crud_grupos, name="crud_grupos"),
+    path("crud/grupos/crear/", views.crear_grupo, name="crear_grupo"),
     path(
         "crud/grupos/editar/<int:grupo_id>/",
         views.editar_grupo,
@@ -92,5 +73,22 @@ urlpatterns = [
         "crud/grupos/eliminar/<int:grupo_id>/",
         views.eliminar_grupo,
         name="eliminar_grupo",
+    ),
+
+    # ==========================================
+    # CRUD NOTICIAS
+    # ==========================================
+
+    path("crud/noticias/", views.crud_noticias, name="crud_noticias"),
+    path("crud/noticias/crear/", views.crear_noticia, name="crear_noticia"),
+    path(
+        "crud/noticias/editar/<int:noticia_id>/",
+        views.editar_noticia,
+        name="editar_noticia",
+    ),
+    path(
+        "crud/noticias/eliminar/<int:noticia_id>/",
+        views.eliminar_noticia,
+        name="eliminar_noticia",
     ),
 ]
