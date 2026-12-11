@@ -1,8 +1,9 @@
 
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Count, Avg, Sum, Q
 
 from .models import Usuario, Juego, Grupo, Pertenencia, Noticia
+from .forms import JuegoForm, JuegoBusquedaForm
 
 
 # ============================================================
@@ -700,3 +701,110 @@ def error_500(request):
         "core/errores/500.html",
         status=500,
     )
+
+
+# ============================================================
+# CRUD 1: JUEGOS
+# ============================================================
+
+# LEER: listado y búsqueda avanzada con tres campos
+
+def crud_juegos(request):
+
+    formulario = JuegoBusquedaForm(request.GET)
+
+    juegos = Juego.objects.all().order_by("nombre")
+
+    if formulario.is_valid():
+
+        nombre = formulario.cleaned_data.get("nombre")
+        genero = formulario.cleaned_data.get("genero")
+        fecha = formulario.cleaned_data.get("fecha_lanzamiento")
+
+        if nombre:
+            juegos = juegos.filter(nombre__icontains=nombre)
+
+        if genero:
+            juegos = juegos.filter(genero=genero)
+
+        if fecha:
+            juegos = juegos.filter(fecha_lanzamiento=fecha)
+
+    return render(
+        request,
+        "core/crud_juegos/lista.html",
+        {
+            "formulario": formulario,
+            "juegos": juegos,
+        }
+    )
+
+
+# CREAR: registrar un nuevo videojuego
+
+def crear_juego(request):
+
+    if request.method == "POST":
+        formulario = JuegoForm(request.POST)
+
+        if formulario.is_valid():
+            formulario.save()
+            return redirect("crud_juegos")
+
+    else:
+        formulario = JuegoForm()
+
+    return render(
+        request,
+        "core/crud_juegos/formulario.html",
+        {
+            "formulario": formulario,
+            "titulo": "Crear videojuego",
+        }
+    )
+
+
+# ACTUALIZAR: modificar un videojuego existente
+
+def editar_juego(request, juego_id):
+
+    juego = get_object_or_404(Juego, pk=juego_id)
+
+    if request.method == "POST":
+        formulario = JuegoForm(request.POST, instance=juego)
+
+        if formulario.is_valid():
+            formulario.save()
+            return redirect("crud_juegos")
+
+    else:
+        formulario = JuegoForm(instance=juego)
+
+    return render(
+        request,
+        "core/crud_juegos/formulario.html",
+        {
+            "formulario": formulario,
+            "titulo": "Editar videojuego",
+        }
+    )
+
+
+# ELIMINAR: borrar un videojuego
+
+def eliminar_juego(request, juego_id):
+
+    juego = get_object_or_404(Juego, pk=juego_id)
+
+    if request.method == "POST":
+        juego.delete()
+        return redirect("crud_juegos")
+
+    return render(
+        request,
+        "core/crud_juegos/eliminar.html",
+        {
+            "juego": juego,
+        }
+    )
+

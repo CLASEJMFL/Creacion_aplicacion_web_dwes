@@ -1,0 +1,32 @@
+
+{% extends "core/base.html" %}
+
+{% block title %}Eliminar videojuego | GameLoop{% endblock %}
+
+{% block content %}
+
+<h1>Eliminar videojuego</h1>
+
+<p>¿Estás seguro de que deseas eliminar este videojuego?</p>
+
+<h2>{{ juego.nombre }}</h2>
+
+{% if juego.imagen %}
+    <img src="{{ juego.imagen }}"alt="Imagen de {{ juego.nombre }}"width="180">
+{% endif %}
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    <button type="submit">
+        Sí, eliminar videojuego
+    </button>
+
+    <a href="{% url 'crud_juegos' %}">
+        Cancelar
+    </a>
+
+</form>
+
+{% endblock %}
