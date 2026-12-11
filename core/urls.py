@@ -79,4 +79,32 @@ urlpatterns = [
         views.buscar_juego,
         name="buscar_juego_regex",
     ),
+    
+    # CRUD DE JUEGOS
+
+    path(
+        "crud/juegos/",
+        views.crud_juegos,
+        name="crud_juegos",
+    ),
+
+    path(
+        "crud/juegos/crear/",
+        views.crear_juego,
+        name="crear_juego",
+    ),
+
+    path(
+        "crud/juegos/editar/<int:juego_id>/",
+        views.editar_juego,
+        name="editar_juego",
+    ),
+
+    path(
+        "crud/juegos/eliminar/<int:juego_id>/",
+        views.eliminar_juego,
+        name="eliminar_juego",
+    ),
+
 ]
+
