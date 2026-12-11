@@ -141,4 +141,29 @@ urlpatterns = [
         views.eliminar_amistad,
         name="eliminar_amistad",
     ),
+
+    # ==========================================
+    # CRUD NOTIFICACIONES
+    # ==========================================
+
+    path(
+        "crud/notificaciones/",
+        views.crud_notificaciones,
+        name="crud_notificaciones",
+    ),
+    path(
+        "crud/notificaciones/crear/",
+        views.crear_notificacion,
+        name="crear_notificacion",
+    ),
+    path(
+        "crud/notificaciones/editar/<int:notificacion_id>/",
+        views.editar_notificacion,
+        name="editar_notificacion",
+    ),
+    path(
+        "crud/notificaciones/eliminar/<int:notificacion_id>/",
+        views.eliminar_notificacion,
+        name="eliminar_notificacion",
+    ),
 ]

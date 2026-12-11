@@ -1,0 +1,20 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Eliminar notificación</h1>
+
+    <p>
+        ¿Seguro que quieres eliminar esta notificación?
+    </p>
+    <p><strong>{{ notificacion.mensaje }}</strong></p>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+        <a href="{% url 'crud_notificaciones' %}" class="btn btn-secondary">
+            Cancelar
+        </a>
+    </form>
+</div>
+{% endblock %}

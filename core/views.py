@@ -10,6 +10,7 @@ from .models import (
     Noticia,
     Comentario,
     Amistad,
+    Notificacion,
 )
 
 from .forms import (
@@ -23,6 +24,8 @@ from .forms import (
     ComentarioBusquedaForm,
     AmistadForm,
     AmistadBusquedaForm,
+    NotificacionForm,
+    NotificacionBusquedaForm,
 )
 
 
@@ -345,10 +348,8 @@ def crud_comentarios(request):
             comentarios = comentarios.filter(
                 contenido__icontains=contenido
             )
-
         if usuario:
             comentarios = comentarios.filter(usuario=usuario)
-
         if noticia:
             comentarios = comentarios.filter(noticia=noticia)
 
@@ -386,10 +387,7 @@ def editar_comentario(request, comentario_id):
     comentario = get_object_or_404(Comentario, pk=comentario_id)
 
     if request.method == "POST":
-        formulario = ComentarioForm(
-            request.POST,
-            instance=comentario,
-        )
+        formulario = ComentarioForm(request.POST, instance=comentario)
 
         if formulario.is_valid():
             formulario.save()
@@ -441,10 +439,8 @@ def crud_amistades(request):
 
         if usuario_origen:
             amistades = amistades.filter(usuario_origen=usuario_origen)
-
         if usuario_destino:
             amistades = amistades.filter(usuario_destino=usuario_destino)
-
         if estado:
             amistades = amistades.filter(estado=estado)
 
@@ -511,4 +507,95 @@ def eliminar_amistad(request, amistad_id):
         request,
         "core/crud_amistades/eliminar.html",
         {"amistad": amistad},
+    )
+
+
+# ==========================================
+# CRUD 6: NOTIFICACIONES
+# ==========================================
+
+def crud_notificaciones(request):
+    form_busqueda = NotificacionBusquedaForm(request.GET or None)
+
+    notificaciones = (
+        Notificacion.objects
+        .select_related("usuario")
+        .all()
+        .order_by("-fecha")
+    )
+
+    if form_busqueda.is_valid():
+        tipo = form_busqueda.cleaned_data.get("tipo")
+        mensaje = form_busqueda.cleaned_data.get("mensaje")
+        usuario = form_busqueda.cleaned_data.get("usuario")
+
+        if tipo:
+            notificaciones = notificaciones.filter(tipo=tipo)
+        if mensaje:
+            notificaciones = notificaciones.filter(
+                mensaje__icontains=mensaje
+            )
+        if usuario:
+            notificaciones = notificaciones.filter(usuario=usuario)
+
+    return render(
+        request,
+        "core/crud_notificaciones/lista.html",
+        {
+            "notificaciones": notificaciones,
+            "form_busqueda": form_busqueda,
+        },
+    )
+
+
+def crear_notificacion(request):
+    if request.method == "POST":
+        form = NotificacionForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            return redirect("crud_notificaciones")
+    else:
+        form = NotificacionForm()
+
+    return render(
+        request,
+        "core/crud_notificaciones/formulario.html",
+        {"form": form},
+    )
+
+
+def editar_notificacion(request, notificacion_id):
+    notificacion = get_object_or_404(Notificacion, id=notificacion_id)
+
+    if request.method == "POST":
+        form = NotificacionForm(request.POST, instance=notificacion)
+
+        if form.is_valid():
+            form.save()
+            return redirect("crud_notificaciones")
+    else:
+        form = NotificacionForm(instance=notificacion)
+
+    return render(
+        request,
+        "core/crud_notificaciones/formulario.html",
+        {
+            "form": form,
+            "notificacion": notificacion,
+        },
+    )
+
+
+def eliminar_notificacion(request, notificacion_id):
+    notificacion = get_object_or_404(Notificacion, id=notificacion_id)
+
+    if request.method == "POST":
+        notificacion.delete()
+        return redirect("crud_notificaciones")
+
+    return render(
+        request,
+        "core/crud_notificaciones/eliminar.html",
+        {"notificacion": notificacion},
     )

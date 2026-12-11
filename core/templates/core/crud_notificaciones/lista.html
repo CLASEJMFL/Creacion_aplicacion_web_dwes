@@ -1,0 +1,54 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Gestión de notificaciones</h1>
+
+    <a href="{% url 'crear_notificacion' %}" class="btn btn-primary mb-3">
+        Nueva notificación
+    </a>
+
+    <form method="get" class="card card-body mb-4">
+        <h5>Buscar notificaciones</h5>
+        {{ form_busqueda.as_p }}
+        <button type="submit" class="btn btn-secondary">Buscar</button>
+        <a href="{% url 'crud_notificaciones' %}" class="btn btn-outline-secondary">
+            Limpiar
+        </a>
+    </form>
+
+    {% if notificaciones %}
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Tipo</th>
+                <th>Mensaje</th>
+                <th>Usuario</th>
+                <th>Leída</th>
+                <th>Fecha</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for notificacion in notificaciones %}
+            <tr>
+                <td>{{ notificacion.get_tipo_display }}</td>
+                <td>{{ notificacion.mensaje }}</td>
+                <td>{{ notificacion.usuario.username }}</td>
+                <td>{{ notificacion.leida|yesno:"Sí,No" }}</td>
+                <td>{{ notificacion.fecha|date:"d/m/Y H:i" }}</td>
+                <td>
+                    <a href="{% url 'editar_notificacion' notificacion.id %}"
+                       class="btn btn-warning btn-sm">Editar</a>
+                    <a href="{% url 'eliminar_notificacion' notificacion.id %}"
+                       class="btn btn-danger btn-sm">Eliminar</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>No se han encontrado notificaciones.</p>
+    {% endif %}
+</div>
+{% endblock %}
