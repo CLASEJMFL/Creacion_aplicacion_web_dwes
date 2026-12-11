@@ -1,8 +1,9 @@
 
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Count, Avg, Sum, Q
 
-from .models import Usuario, Juego, Grupo, Pertenencia, Noticia
+from .models import Usuario, Juego, Grupo, Pertenencia, Noticia, Notificacion
+from .forms import NotificacionForm, NotificacionBusquedaForm
 
 
 # ============================================================
@@ -700,3 +701,67 @@ def error_500(request):
         "core/errores/500.html",
         status=500,
     )
+
+def crud_notificaciones(request):
+    form_busqueda = NotificacionBusquedaForm(request.GET or None)
+    notificaciones = Notificacion.objects.select_related("usuario").all().order_by("-fecha")
+
+    if form_busqueda.is_valid():
+        tipo = form_busqueda.cleaned_data.get("tipo")
+        mensaje = form_busqueda.cleaned_data.get("mensaje")
+        usuario = form_busqueda.cleaned_data.get("usuario")
+
+        if tipo:
+            notificaciones = notificaciones.filter(tipo=tipo)
+        if mensaje:
+            notificaciones = notificaciones.filter(mensaje__icontains=mensaje)
+        if usuario:
+            notificaciones = notificaciones.filter(usuario=usuario)
+
+    return render(request, "core/crud_notificaciones/lista.html", {
+        "notificaciones": notificaciones,
+        "form_busqueda": form_busqueda,
+    })
+
+
+def crear_notificacion(request):
+    if request.method == "POST":
+        form = NotificacionForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("crud_notificaciones")
+    else:
+        form = NotificacionForm()
+
+    return render(request, "core/crud_notificaciones/formulario.html", {
+        "form": form,
+    })
+
+
+def editar_notificacion(request, notificacion_id):
+    notificacion = get_object_or_404(Notificacion, id=notificacion_id)
+
+    if request.method == "POST":
+        form = NotificacionForm(request.POST, instance=notificacion)
+        if form.is_valid():
+            form.save()
+            return redirect("crud_notificaciones")
+    else:
+        form = NotificacionForm(instance=notificacion)
+
+    return render(request, "core/crud_notificaciones/formulario.html", {
+        "form": form,
+        "notificacion": notificacion,
+    })
+
+
+def eliminar_notificacion(request, notificacion_id):
+    notificacion = get_object_or_404(Notificacion, id=notificacion_id)
+
+    if request.method == "POST":
+        notificacion.delete()
+        return redirect("crud_notificaciones")
+
+    return render(request, "core/crud_notificaciones/eliminar.html", {
+        "notificacion": notificacion,
+    })
