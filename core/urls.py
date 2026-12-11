@@ -79,31 +79,32 @@ urlpatterns = [
         views.buscar_juego,
         name="buscar_juego_regex",
     ),
-    
-    # CRUD DE JUEGOS
-
-    path(
-        "crud/juegos/",
-        views.crud_juegos,
-        name="crud_juegos",
+        re_path(
+        r'^buscar-regex/(?P<termino>[a-zA-Z0-9_-]+)/$',
+        views.buscar_juego,
+        name="buscar_juego_regex",
     ),
 
+    # CRUD de grupos
     path(
-        "crud/juegos/crear/",
-        views.crear_juego,
-        name="crear_juego",
+        "crud/grupos/",
+        views.crud_grupos,
+        name="crud_grupos",
     ),
-
     path(
-        "crud/juegos/editar/<int:juego_id>/",
-        views.editar_juego,
-        name="editar_juego",
+        "crud/grupos/crear/",
+        views.crear_grupo,
+        name="crear_grupo",
     ),
-
     path(
-        "crud/juegos/eliminar/<int:juego_id>/",
-        views.eliminar_juego,
-        name="eliminar_juego",
+        "crud/grupos/editar/<int:grupo_id>/",
+        views.editar_grupo,
+        name="editar_grupo",
+    ),
+    path(
+        "crud/grupos/eliminar/<int:grupo_id>/",
+        views.eliminar_grupo,
+        name="eliminar_grupo",
     ),
 
 ]

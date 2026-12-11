@@ -3,7 +3,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Count, Avg, Sum, Q
 
 from .models import Usuario, Juego, Grupo, Pertenencia, Noticia
-from .forms import JuegoForm, JuegoBusquedaForm
+from .forms import GrupoForm, GrupoBusquedaForm
 
 
 # ============================================================
@@ -703,108 +703,100 @@ def error_500(request):
     )
 
 
+
 # ============================================================
-# CRUD 1: JUEGOS
+# CRUD 2: GRUPOS
 # ============================================================
 
-# LEER: listado y búsqueda avanzada con tres campos
+# LEER: listado y búsqueda avanzada por tres campos
 
-def crud_juegos(request):
-
-    formulario = JuegoBusquedaForm(request.GET)
-
-    juegos = Juego.objects.all().order_by("nombre")
+def crud_grupos(request):
+    formulario = GrupoBusquedaForm(request.GET)
+    grupos = Grupo.objects.all().order_by("nombre")
 
     if formulario.is_valid():
-
         nombre = formulario.cleaned_data.get("nombre")
-        genero = formulario.cleaned_data.get("genero")
-        fecha = formulario.cleaned_data.get("fecha_lanzamiento")
+        descripcion = formulario.cleaned_data.get("descripcion")
+        fecha = formulario.cleaned_data.get("fecha_creacion")
 
         if nombre:
-            juegos = juegos.filter(nombre__icontains=nombre)
+            grupos = grupos.filter(nombre__icontains=nombre)
 
-        if genero:
-            juegos = juegos.filter(genero=genero)
+        if descripcion:
+            grupos = grupos.filter(descripcion__icontains=descripcion)
 
         if fecha:
-            juegos = juegos.filter(fecha_lanzamiento=fecha)
+            grupos = grupos.filter(fecha_creacion__date=fecha)
 
     return render(
         request,
-        "core/crud_juegos/lista.html",
+        "core/crud_grupos/lista.html",
         {
             "formulario": formulario,
-            "juegos": juegos,
+            "grupos": grupos,
         }
     )
 
 
-# CREAR: registrar un nuevo videojuego
+# CREAR: registrar un nuevo grupo
 
-def crear_juego(request):
-
+def crear_grupo(request):
     if request.method == "POST":
-        formulario = JuegoForm(request.POST)
+        formulario = GrupoForm(request.POST)
 
         if formulario.is_valid():
             formulario.save()
-            return redirect("crud_juegos")
-
+            return redirect("crud_grupos")
     else:
-        formulario = JuegoForm()
+        formulario = GrupoForm()
 
     return render(
         request,
-        "core/crud_juegos/formulario.html",
+        "core/crud_grupos/formulario.html",
         {
             "formulario": formulario,
-            "titulo": "Crear videojuego",
+            "titulo": "Crear grupo",
         }
     )
 
 
-# ACTUALIZAR: modificar un videojuego existente
+# ACTUALIZAR: modificar un grupo existente
 
-def editar_juego(request, juego_id):
-
-    juego = get_object_or_404(Juego, pk=juego_id)
+def editar_grupo(request, grupo_id):
+    grupo = get_object_or_404(Grupo, pk=grupo_id)
 
     if request.method == "POST":
-        formulario = JuegoForm(request.POST, instance=juego)
+        formulario = GrupoForm(request.POST, instance=grupo)
 
         if formulario.is_valid():
             formulario.save()
-            return redirect("crud_juegos")
-
+            return redirect("crud_grupos")
     else:
-        formulario = JuegoForm(instance=juego)
+        formulario = GrupoForm(instance=grupo)
 
     return render(
         request,
-        "core/crud_juegos/formulario.html",
+        "core/crud_grupos/formulario.html",
         {
             "formulario": formulario,
-            "titulo": "Editar videojuego",
+            "titulo": "Editar grupo",
         }
     )
 
 
-# ELIMINAR: borrar un videojuego
+# ELIMINAR: borrar un grupo
 
-def eliminar_juego(request, juego_id):
-
-    juego = get_object_or_404(Juego, pk=juego_id)
+def eliminar_grupo(request, grupo_id):
+    grupo = get_object_or_404(Grupo, pk=grupo_id)
 
     if request.method == "POST":
-        juego.delete()
-        return redirect("crud_juegos")
+        grupo.delete()
+        return redirect("crud_grupos")
 
     return render(
         request,
-        "core/crud_juegos/eliminar.html",
+        "core/crud_grupos/eliminar.html",
         {
-            "juego": juego,
+            "grupo": grupo,
         }
     )
-
