@@ -1333,3 +1333,555 @@ En esta parte se ha organizado la presentación de GameLoop mediante una plantil
 También se han incorporado condiciones `if/else`, bucles `for/empty`, seis operadores diferentes en condiciones, formato de fechas mediante el filtro `date` y trece filtros de plantilla.
 
 La documentación identifica las etiquetas, operadores, fechas y filtros utilizados, así como ejemplos y ubicaciones de los archivos correspondientes.
+
+---
+
+# Creación Aplicación Web Parte IV: CRUD, formularios y validaciones
+
+## 38. Objetivo
+
+En esta cuarta parte del proyecto GameLoop se han implementado seis operaciones CRUD mediante Django. Cada CRUD permite crear, consultar, buscar, modificar y eliminar registros de los modelos principales de la aplicación.
+
+Los modelos sobre los que se han desarrollado estas funcionalidades son:
+
+- Juego.
+- Grupo.
+- Noticia.
+- Comentario.
+- Amistad.
+- Notificacion.
+
+Para implementar estas operaciones se han utilizado formularios de Django (`forms.py`), vistas (`views.py`), rutas (`urls.py`) y plantillas HTML.
+
+Además, se han incorporado validaciones de datos, búsquedas avanzadas mediante varios campos y diferentes tipos de widgets para mejorar la interacción con los formularios.
+
+## 39. Estructura de los CRUD
+
+Los archivos relacionados con los CRUD se organizan de la siguiente manera:
+
+```text
+core/
+├── forms.py
+├── views.py
+├── urls.py
+└── templates/
+    └── core/
+        ├── crud_juegos/
+        │   ├── lista.html
+        │   ├── formulario.html
+        │   └── eliminar.html
+        ├── crud_grupos/
+        │   ├── lista.html
+        │   ├── formulario.html
+        │   └── eliminar.html
+        ├── crud_noticias/
+        │   ├── lista.html
+        │   ├── formulario.html
+        │   └── eliminar.html
+        ├── crud_comentarios/
+        │   ├── lista.html
+        │   ├── formulario.html
+        │   └── eliminar.html
+        ├── crud_amistades/
+        │   ├── lista.html
+        │   ├── formulario.html
+        │   └── eliminar.html
+        └── crud_notificaciones/
+            ├── lista.html
+            ├── formulario.html
+            └── eliminar.html
+```
+
+### 39.1. Formularios
+
+Los formularios se encuentran centralizados en `core/forms.py`.
+
+Se utilizan principalmente formularios basados en `forms.ModelForm`, que permiten generar automáticamente campos a partir de los modelos de Django.
+
+Para las búsquedas se utilizan formularios `forms.Form`, ya que permiten definir criterios de filtrado sin crear ni modificar registros.
+
+Los formularios implementan widgets personalizados para controlar la presentación de los campos, así como métodos `clean_<campo>()` y validaciones generales para comprobar los datos introducidos.
+
+### 39.2. Vistas
+
+Las vistas se encuentran en `core/views.py`.
+
+Cada CRUD dispone de cuatro vistas:
+
+- **Listado y búsqueda:** recupera los registros y permite filtrarlos.
+- **Creación:** muestra un formulario y guarda el nuevo registro si los datos son válidos.
+- **Edición:** recupera un registro existente y permite modificarlo.
+- **Eliminación:** muestra una confirmación y elimina el registro cuando se confirma mediante una petición POST.
+
+Para implementar estas operaciones se utilizan funciones como:
+
+- `render()`: muestra una plantilla HTML.
+- `get_object_or_404()`: recupera un objeto o devuelve un error 404.
+- `redirect()`: redirige al usuario después de una operación.
+- `filter()`: aplica los criterios de búsqueda.
+- `order_by()`: ordena los resultados.
+
+### 39.3. Plantillas
+
+Cada CRUD dispone de tres plantillas HTML:
+
+| Plantilla | Función |
+|---|---|
+| `lista.html` | Muestra los registros y el formulario de búsqueda. |
+| `formulario.html` | Permite crear o modificar registros y muestra los errores de validación. |
+| `eliminar.html` | Solicita confirmación antes de eliminar un registro. |
+
+Las plantillas heredan de `core/base.html` y utilizan el bloque `content` para mostrar el contenido principal.
+
+Los formularios incluyen el token `{% csrf_token %}` para proteger las peticiones POST frente a ataques CSRF.
+
+## 40. CRUD de Juegos
+
+El CRUD de Juegos permite gestionar los videojuegos registrados en GameLoop.
+
+### 40.1. Operaciones implementadas
+
+- Crear videojuegos.
+- Consultar el listado de videojuegos.
+- Buscar videojuegos mediante diferentes campos.
+- Modificar los datos de un videojuego.
+- Eliminar videojuegos previa confirmación.
+
+### 40.2. Campos del formulario
+
+Se utilizan los siguientes campos del modelo `Juego`:
+
+- `nombre`
+- `descripcion`
+- `genero`
+- `imagen`
+- `fecha_lanzamiento`
+- `plataformas`
+
+### 40.3. Validaciones
+
+Se han implementado las siguientes validaciones:
+
+- El nombre debe tener al menos tres caracteres.
+- El género debe corresponder a una opción válida del formulario.
+- Los campos obligatorios deben completarse correctamente.
+- Los campos de fecha y URL deben respetar el formato esperado por Django.
+
+### 40.4. Búsqueda
+
+El formulario de búsqueda permite localizar videojuegos mediante tres criterios:
+
+- Nombre.
+- Género.
+- Plataforma.
+
+Los filtros se aplican mediante consultas QuerySet.
+
+### 40.5. Plantillas
+
+Ubicación: `core/templates/core/crud_juegos/`
+
+- `lista.html`
+- `formulario.html`
+- `eliminar.html`
+
+## 41. CRUD de Grupos
+
+El CRUD de Grupos permite administrar las comunidades de usuarios de GameLoop.
+
+### 41.1. Operaciones implementadas
+
+- Crear grupos.
+- Consultar el listado de grupos.
+- Buscar grupos.
+- Modificar la información de un grupo.
+- Eliminar grupos previa confirmación.
+
+### 41.2. Campos del formulario
+
+Se utilizan los campos:
+
+- `nombre`
+- `descripcion`
+- `imagen`
+- `juegos`
+
+El campo `juegos` permite seleccionar los videojuegos asociados al grupo.
+
+### 41.3. Validaciones
+
+Se han incorporado las siguientes validaciones:
+
+- El nombre del grupo debe tener al menos tres caracteres.
+- El nombre es obligatorio.
+- Los campos de URL deben respetar el formato correspondiente.
+- La selección de juegos debe corresponder a registros existentes.
+
+### 41.4. Búsqueda
+
+El formulario permite buscar grupos mediante:
+
+- Nombre.
+- Descripción.
+- Fecha de creación.
+
+### 41.5. Plantillas
+
+Ubicación: `core/templates/core/crud_grupos/`
+
+- `lista.html`
+- `formulario.html`
+- `eliminar.html`
+
+## 42. CRUD de Noticias
+
+El CRUD de Noticias permite gestionar las publicaciones relacionadas con videojuegos y grupos.
+
+### 42.1. Operaciones implementadas
+
+- Crear noticias.
+- Consultar las noticias existentes.
+- Buscar noticias mediante diferentes criterios.
+- Editar noticias.
+- Eliminar noticias previa confirmación.
+
+### 42.2. Campos del formulario
+
+Se utilizan los campos:
+
+- `titulo`
+- `contenido`
+- `autor`
+- `grupo`
+- `juego`
+
+El formulario permite seleccionar el autor, el grupo asociado y el videojuego relacionado con la noticia.
+
+El grupo es opcional, de acuerdo con la definición del modelo.
+
+### 42.3. Validaciones
+
+Se han implementado las siguientes validaciones:
+
+- El título debe tener al menos cinco caracteres.
+- El contenido debe tener al menos veinte caracteres.
+- El título y el contenido son obligatorios.
+- Las relaciones con los usuarios y videojuegos deben corresponder a registros existentes.
+
+### 42.4. Búsqueda
+
+El formulario permite buscar noticias mediante:
+
+- Título.
+- Autor.
+- Videojuego asociado.
+
+### 42.5. Plantillas
+
+Ubicación: `core/templates/core/crud_noticias/`
+
+- `lista.html`
+- `formulario.html`
+- `eliminar.html`
+
+## 43. CRUD de Comentarios
+
+El CRUD de Comentarios permite administrar los comentarios publicados por los usuarios en las noticias.
+
+### 43.1. Operaciones implementadas
+
+- Crear comentarios.
+- Consultar los comentarios registrados.
+- Buscar comentarios.
+- Modificar comentarios.
+- Eliminar comentarios previa confirmación.
+
+### 43.2. Campos del formulario
+
+Se utilizan los campos:
+
+- `contenido`
+- `usuario`
+- `noticia`
+
+De esta forma, cada comentario queda relacionado con un usuario y con una noticia.
+
+### 43.3. Validaciones
+
+Se han implementado las siguientes validaciones:
+
+- El comentario debe tener al menos tres caracteres.
+- El comentario no puede superar los mil caracteres.
+- El contenido es obligatorio.
+- El usuario y la noticia deben corresponder a registros existentes.
+
+### 43.4. Búsqueda
+
+El formulario permite buscar comentarios mediante:
+
+- Contenido.
+- Usuario.
+- Noticia relacionada.
+
+### 43.5. Plantillas
+
+Ubicación: `core/templates/core/crud_comentarios/`
+
+- `lista.html`
+- `formulario.html`
+- `eliminar.html`
+
+## 44. CRUD de Amistades
+
+El CRUD de Amistades permite gestionar las solicitudes y relaciones de amistad entre los usuarios.
+
+### 44.1. Operaciones implementadas
+
+- Crear solicitudes de amistad.
+- Consultar las amistades existentes.
+- Buscar amistades.
+- Modificar el estado de una amistad.
+- Eliminar amistades previa confirmación.
+
+### 44.2. Campos del formulario
+
+Se utilizan los campos:
+
+- `usuario_origen`
+- `usuario_destino`
+- `estado`
+
+Los dos primeros permiten seleccionar los usuarios que participan en la relación.
+
+El estado permite representar la situación de la solicitud.
+
+### 44.3. Validaciones
+
+Se han incorporado las siguientes comprobaciones:
+
+- El usuario de origen y el usuario de destino deben ser diferentes.
+- El estado debe corresponder a una de las opciones disponibles en el formulario.
+- Los usuarios seleccionados deben existir en la base de datos.
+
+Las opciones de estado utilizadas en el formulario son:
+
+- `pendiente`
+- `aceptada`
+- `rechazada`
+
+Estas opciones se definen en el formulario, ya que el campo `estado` del modelo `Amistad` está declarado como un `CharField` con valor predeterminado, sin un atributo `choices` en la definición del modelo.
+
+### 44.4. Búsqueda
+
+El formulario permite localizar amistades mediante:
+
+- Usuario de origen.
+- Usuario de destino.
+- Estado de la solicitud.
+
+### 44.5. Plantillas
+
+Ubicación: `core/templates/core/crud_amistades/`
+
+- `lista.html`
+- `formulario.html`
+- `eliminar.html`
+
+## 45. CRUD de Notificaciones
+
+El CRUD de Notificaciones permite gestionar los avisos asociados a los usuarios de GameLoop.
+
+### 45.1. Operaciones implementadas
+
+- Crear notificaciones.
+- Consultar las notificaciones registradas.
+- Buscar notificaciones.
+- Modificar notificaciones.
+- Eliminar notificaciones previa confirmación.
+
+### 45.2. Campos del formulario
+
+Se utilizan los campos:
+
+- `tipo`
+- `mensaje`
+- `usuario`
+- `leida`
+
+El campo `tipo` utiliza las opciones definidas en el modelo `Notificacion`:
+
+- `amistad`
+- `comentario`
+- `mensaje`
+- `grupo`
+
+El campo `leida` se representa mediante una casilla de verificación para indicar si la notificación ha sido leída.
+
+### 45.3. Validaciones
+
+Se han implementado las siguientes validaciones:
+
+- El mensaje debe tener al menos cinco caracteres.
+- El mensaje no puede superar los quinientos caracteres.
+- El tipo debe corresponder a una de las opciones definidas en el modelo.
+- El usuario debe existir y es obligatorio.
+
+### 45.4. Búsqueda
+
+El formulario permite buscar notificaciones mediante:
+
+- Tipo.
+- Contenido del mensaje.
+- Usuario destinatario.
+
+### 45.5. Plantillas
+
+Ubicación: `core/templates/core/crud_notificaciones/`
+
+- `lista.html`
+- `formulario.html`
+- `eliminar.html`
+
+## 46. Widgets utilizados en los formularios
+
+Se han personalizado los widgets de los formularios para adaptar la entrada de datos al tipo de campo.
+
+Los widgets utilizados incluyen:
+
+| Widget de Django | Tipo de control | Uso |
+|---|---|---|
+| `TextInput` | Campo de texto | Introducir nombres, títulos y criterios de búsqueda. |
+| `Textarea` | Área de texto | Introducir descripciones, noticias, comentarios y mensajes. |
+| `Select` | Lista desplegable | Seleccionar géneros, usuarios, juegos, noticias, estados y tipos. |
+| `URLInput` | Campo URL | Introducir direcciones de imágenes o páginas web. |
+| `DateInput` | Selector de fecha | Introducir fechas de lanzamiento. |
+| `CheckboxSelectMultiple` | Casillas de selección múltiple | Seleccionar varios juegos asociados a un grupo. |
+| `CheckboxInput` | Casilla de verificación | Indicar si una notificación está leída. |
+
+Se han utilizado más de seis tipos de widgets diferentes, superando el mínimo establecido en el ejercicio.
+
+Los widgets se personalizan mediante el atributo `widgets` de la clase `Meta` de cada `ModelForm` o mediante la definición directa de campos en los formularios de búsqueda.
+
+También se utilizan clases CSS de Bootstrap, como `form-control`, `form-select` y `form-check-input`, para mantener una presentación uniforme.
+
+## 47. Validación de formularios
+
+La validación se realiza en el servidor mediante los mecanismos de formularios de Django.
+
+Se utilizan dos tipos principales de validación:
+
+### 47.1. Validación de campos individuales
+
+Se implementa mediante métodos con el formato `clean_<nombre_campo>()`.
+
+Por ejemplo:
+
+```python
+def clean_mensaje(self):
+    mensaje = self.cleaned_data.get("mensaje", "").strip()
+
+    if len(mensaje) < 5:
+        raise forms.ValidationError(
+            "El mensaje debe tener al menos 5 caracteres."
+        )
+
+    return mensaje
+```
+
+Este mecanismo permite comprobar el contenido de un campo antes de guardar el formulario.
+
+### 47.2. Validación general del formulario
+
+Se utiliza el método `clean()` cuando es necesario comparar varios campos.
+
+Por ejemplo, en el formulario de amistades se comprueba que el usuario de origen no sea el mismo que el usuario de destino.
+
+### 47.3. Visualización de errores
+
+Las plantillas de los formularios muestran los errores generados por Django junto a los campos correspondientes.
+
+También se muestran los errores generales del formulario mediante `form.non_field_errors`.
+
+Los registros solamente se guardan cuando `form.is_valid()` devuelve `True`.
+
+La eliminación se realiza mediante una petición POST después de mostrar una página de confirmación.
+
+## 48. URLs de los CRUD
+
+Las rutas de los seis CRUD se encuentran definidas en `core/urls.py`.
+
+| CRUD | Listado | Creación | Edición | Eliminación |
+|---|---|---|---|---|
+| Juegos | `/crud/juegos/` | `/crud/juegos/crear/` | `/crud/juegos/editar/<id>/` | `/crud/juegos/eliminar/<id>/` |
+| Grupos | `/crud/grupos/` | `/crud/grupos/crear/` | `/crud/grupos/editar/<id>/` | `/crud/grupos/eliminar/<id>/` |
+| Noticias | `/crud/noticias/` | `/crud/noticias/crear/` | `/crud/noticias/editar/<id>/` | `/crud/noticias/eliminar/<id>/` |
+| Comentarios | `/crud/comentarios/` | `/crud/comentarios/crear/` | `/crud/comentarios/editar/<id>/` | `/crud/comentarios/eliminar/<id>/` |
+| Amistades | `/crud/amistades/` | `/crud/amistades/crear/` | `/crud/amistades/editar/<id>/` | `/crud/amistades/eliminar/<id>/` |
+| Notificaciones | `/crud/notificaciones/` | `/crud/notificaciones/crear/` | `/crud/notificaciones/editar/<id>/` | `/crud/notificaciones/eliminar/<id>/` |
+
+El parámetro `<id>` representa el identificador del registro que se quiere modificar o eliminar. En el código se utiliza el conversor `<int:...>` de Django con el nombre específico de cada vista.
+
+## 49. Vistas y nombres de las operaciones
+
+Las vistas implementadas en `core/views.py` siguen una estructura común.
+
+| CRUD | Listado | Creación | Edición | Eliminación |
+|---|---|---|---|---|
+| Juegos | `crud_juegos` | `crear_juego` | `editar_juego` | `eliminar_juego` |
+| Grupos | `crud_grupos` | `crear_grupo` | `editar_grupo` | `eliminar_grupo` |
+| Noticias | `crud_noticias` | `crear_noticia` | `editar_noticia` | `eliminar_noticia` |
+| Comentarios | `crud_comentarios` | `crear_comentario` | `editar_comentario` | `eliminar_comentario` |
+| Amistades | `crud_amistades` | `crear_amistad` | `editar_amistad` | `eliminar_amistad` |
+| Notificaciones | `crud_notificaciones` | `crear_notificacion` | `editar_notificacion` | `eliminar_notificacion` |
+
+Las vistas de listado reciben los criterios de búsqueda mediante `request.GET`. Las vistas de creación y edición procesan los datos enviados mediante `request.POST`.
+
+Después de guardar o eliminar un registro correctamente, se utiliza `redirect()` para regresar al listado correspondiente.
+
+## 50. Comprobación de los CRUD
+
+Para verificar el funcionamiento de las funcionalidades se deben realizar pruebas de las cuatro operaciones de cada modelo.
+
+| Operación | Comprobación |
+|---|---|
+| Create | Crear un registro y comprobar que aparece en el listado. |
+| Read | Consultar los registros existentes y utilizar los filtros de búsqueda. |
+| Update | Modificar un registro y comprobar que los cambios se guardan. |
+| Delete | Confirmar la eliminación y comprobar que el registro desaparece. |
+
+También se deben probar los formularios con datos incorrectos para comprobar que las validaciones muestran los errores correspondientes y evitan guardar registros no válidos.
+
+Para realizar las pruebas de las relaciones es necesario disponer de registros relacionados, como usuarios, juegos, noticias y grupos.
+
+### 50.1. Capturas de las pruebas
+
+Se recopilan capturas de pantalla para demostrar el funcionamiento de los formularios, las búsquedas, las modificaciones, las eliminaciones y las validaciones.
+
+Las capturas se organizan por funcionalidad y permiten comprobar visualmente las operaciones implementadas.
+
+## 51. Organización del trabajo mediante ramas Git
+
+Para mantener separado el desarrollo de cada CRUD se utilizan ramas independientes:
+
+- `crud-juegos`
+- `crud-grupos`
+- `crud-noticias`
+- `crud-comentarios`
+- `crud-amistades`
+- `crud-notificaciones`
+
+Cada rama contiene los cambios relacionados con el CRUD correspondiente.
+
+Los cambios se registran mediante commits y se sincronizan con el repositorio remoto mediante `git push`.
+
+Esta organización permite separar el desarrollo de cada funcionalidad y facilita su revisión.
+
+## 52. Conclusión de la Parte IV
+
+En esta parte se han incorporado seis CRUD completos a GameLoop, utilizando formularios, vistas, rutas y plantillas de Django.
+
+Se han implementado operaciones de creación, consulta, búsqueda, modificación y eliminación para los modelos Juego, Grupo, Noticia, Comentario, Amistad y Notificacion.
+
+También se han añadido validaciones de campos, mensajes de error, búsquedas mediante varios criterios y diferentes widgets personalizados.
+
+Con estas funcionalidades, GameLoop amplía su capacidad de gestión de datos y permite administrar desde la interfaz web las principales entidades de la aplicación.
