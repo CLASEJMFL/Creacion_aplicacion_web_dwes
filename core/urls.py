@@ -116,4 +116,29 @@ urlpatterns = [
         views.eliminar_comentario,
         name="eliminar_comentario",
     ),
+
+    # ==========================================
+    # CRUD AMISTADES
+    # ==========================================
+
+    path(
+        "crud/amistades/",
+        views.crud_amistades,
+        name="crud_amistades",
+    ),
+    path(
+        "crud/amistades/crear/",
+        views.crear_amistad,
+        name="crear_amistad",
+    ),
+    path(
+        "crud/amistades/editar/<int:amistad_id>/",
+        views.editar_amistad,
+        name="editar_amistad",
+    ),
+    path(
+        "crud/amistades/eliminar/<int:amistad_id>/",
+        views.eliminar_amistad,
+        name="eliminar_amistad",
+    ),
 ]

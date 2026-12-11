@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Eliminar amistad</h1>
+
+    <p>
+        ¿Seguro que quieres eliminar la amistad entre
+        <strong>{{ amistad.usuario_origen.username }}</strong> y
+        <strong>{{ amistad.usuario_destino.username }}</strong>?
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+        <a href="{% url 'crud_amistades' %}" class="btn btn-secondary">
+            Cancelar
+        </a>
+    </form>
+</div>
+{% endblock %}

@@ -2,8 +2,28 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Count, Avg, Sum, Q
 
-from .models import Usuario, Juego, Grupo, Pertenencia, Noticia, Comentario
-from .forms import (JuegoForm,JuegoBusquedaForm,GrupoForm,GrupoBusquedaForm,NoticiaForm,NoticiaBusquedaForm,ComentarioForm, ComentarioBusquedaForm)
+from .models import (
+    Usuario,
+    Juego,
+    Grupo,
+    Pertenencia,
+    Noticia,
+    Comentario,
+    Amistad,
+)
+
+from .forms import (
+    JuegoForm,
+    JuegoBusquedaForm,
+    GrupoForm,
+    GrupoBusquedaForm,
+    NoticiaForm,
+    NoticiaBusquedaForm,
+    ComentarioForm,
+    ComentarioBusquedaForm,
+    AmistadForm,
+    AmistadBusquedaForm,
+)
 
 
 # ==========================================
@@ -117,6 +137,7 @@ def crud_juegos(request):
 
 def crear_juego(request):
     form = JuegoForm(request.POST or None)
+
     if request.method == "POST" and form.is_valid():
         form.save()
         return redirect("crud_juegos")
@@ -303,11 +324,11 @@ def eliminar_noticia(request, noticia_id):
 
 
 # ==========================================
-# CRUD DE COMENTARIOS
+# CRUD 4: COMENTARIOS
 # ==========================================
 
 def crud_comentarios(request):
-    formulario = ComentarioBusquedaForm(request.GET)
+    formulario = ComentarioBusquedaForm(request.GET or None)
 
     comentarios = (
         Comentario.objects
@@ -337,7 +358,7 @@ def crud_comentarios(request):
         {
             "formulario": formulario,
             "comentarios": comentarios,
-        }
+        },
     )
 
 
@@ -357,20 +378,17 @@ def crear_comentario(request):
         {
             "formulario": formulario,
             "titulo": "Crear comentario",
-        }
+        },
     )
 
 
 def editar_comentario(request, comentario_id):
-    comentario = get_object_or_404(
-        Comentario,
-        pk=comentario_id
-    )
+    comentario = get_object_or_404(Comentario, pk=comentario_id)
 
     if request.method == "POST":
         formulario = ComentarioForm(
             request.POST,
-            instance=comentario
+            instance=comentario,
         )
 
         if formulario.is_valid():
@@ -385,15 +403,12 @@ def editar_comentario(request, comentario_id):
         {
             "formulario": formulario,
             "titulo": "Editar comentario",
-        }
+        },
     )
 
 
 def eliminar_comentario(request, comentario_id):
-    comentario = get_object_or_404(
-        Comentario,
-        pk=comentario_id
-    )
+    comentario = get_object_or_404(Comentario, pk=comentario_id)
 
     if request.method == "POST":
         comentario.delete()
@@ -402,7 +417,98 @@ def eliminar_comentario(request, comentario_id):
     return render(
         request,
         "core/crud_comentarios/eliminar.html",
+        {"comentario": comentario},
+    )
+
+
+# ==========================================
+# CRUD 5: AMISTADES
+# ==========================================
+
+def crud_amistades(request):
+    formulario = AmistadBusquedaForm(request.GET or None)
+
+    amistades = (
+        Amistad.objects
+        .select_related("usuario_origen", "usuario_destino")
+        .order_by("-fecha_solicitud")
+    )
+
+    if formulario.is_valid():
+        usuario_origen = formulario.cleaned_data.get("usuario_origen")
+        usuario_destino = formulario.cleaned_data.get("usuario_destino")
+        estado = formulario.cleaned_data.get("estado")
+
+        if usuario_origen:
+            amistades = amistades.filter(usuario_origen=usuario_origen)
+
+        if usuario_destino:
+            amistades = amistades.filter(usuario_destino=usuario_destino)
+
+        if estado:
+            amistades = amistades.filter(estado=estado)
+
+    return render(
+        request,
+        "core/crud_amistades/lista.html",
         {
-            "comentario": comentario,
-        }
+            "formulario": formulario,
+            "amistades": amistades,
+        },
+    )
+
+
+def crear_amistad(request):
+    if request.method == "POST":
+        formulario = AmistadForm(request.POST)
+
+        if formulario.is_valid():
+            formulario.save()
+            return redirect("crud_amistades")
+    else:
+        formulario = AmistadForm()
+
+    return render(
+        request,
+        "core/crud_amistades/formulario.html",
+        {
+            "formulario": formulario,
+            "titulo": "Crear amistad",
+        },
+    )
+
+
+def editar_amistad(request, amistad_id):
+    amistad = get_object_or_404(Amistad, pk=amistad_id)
+
+    if request.method == "POST":
+        formulario = AmistadForm(request.POST, instance=amistad)
+
+        if formulario.is_valid():
+            formulario.save()
+            return redirect("crud_amistades")
+    else:
+        formulario = AmistadForm(instance=amistad)
+
+    return render(
+        request,
+        "core/crud_amistades/formulario.html",
+        {
+            "formulario": formulario,
+            "titulo": "Editar amistad",
+        },
+    )
+
+
+def eliminar_amistad(request, amistad_id):
+    amistad = get_object_or_404(Amistad, pk=amistad_id)
+
+    if request.method == "POST":
+        amistad.delete()
+        return redirect("crud_amistades")
+
+    return render(
+        request,
+        "core/crud_amistades/eliminar.html",
+        {"amistad": amistad},
     )

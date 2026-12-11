@@ -1,0 +1,46 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    {% if amistad %}
+        <h1>Editar amistad</h1>
+    {% else %}
+        <h1>Crear amistad</h1>
+    {% endif %}
+
+    <form method="post" class="card card-body">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div class="mb-3">
+            <label for="{{ form.usuario_origen.id_for_label }}" class="form-label">
+                Usuario que envía la solicitud
+            </label>
+            {{ form.usuario_origen }}
+            {{ form.usuario_origen.errors }}
+        </div>
+
+        <div class="mb-3">
+            <label for="{{ form.usuario_destino.id_for_label }}" class="form-label">
+                Usuario que recibe la solicitud
+            </label>
+            {{ form.usuario_destino }}
+            {{ form.usuario_destino.errors }}
+        </div>
+
+        <div class="mb-3">
+            <label for="{{ form.estado.id_for_label }}" class="form-label">
+                Estado
+            </label>
+            {{ form.estado }}
+            {{ form.estado.errors }}
+        </div>
+
+        <button type="submit" class="btn btn-success">Guardar</button>
+        <a href="{% url 'crud_amistades' %}" class="btn btn-secondary">
+            Cancelar
+        </a>
+    </form>
+</div>
+{% endblock %}
