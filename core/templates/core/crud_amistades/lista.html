@@ -1,0 +1,52 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Gestión de amistades</h1>
+
+    <a href="{% url 'crear_amistad' %}" class="btn btn-primary mb-3">
+        Nueva amistad
+    </a>
+
+    <form method="get" class="card card-body mb-4">
+        <h5>Buscar amistades</h5>
+        {{ form_busqueda.as_p }}
+        <button type="submit" class="btn btn-secondary">Buscar</button>
+        <a href="{% url 'crud_amistades' %}" class="btn btn-outline-secondary">
+            Limpiar
+        </a>
+    </form>
+
+    {% if amistades %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Usuario origen</th>
+                    <th>Usuario destino</th>
+                    <th>Estado</th>
+                    <th>Fecha de solicitud</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for amistad in amistades %}
+                <tr>
+                    <td>{{ amistad.usuario_origen.username }}</td>
+                    <td>{{ amistad.usuario_destino.username }}</td>
+                    <td>{{ amistad.estado }}</td>
+                    <td>{{ amistad.fecha_solicitud|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        <a href="{% url 'editar_amistad' amistad.id %}"
+                           class="btn btn-warning btn-sm">Editar</a>
+                        <a href="{% url 'eliminar_amistad' amistad.id %}"
+                           class="btn btn-danger btn-sm">Eliminar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No se han encontrado amistades.</p>
+    {% endif %}
+</div>
+{% endblock %}

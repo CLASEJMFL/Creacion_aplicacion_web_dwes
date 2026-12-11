@@ -1,9 +1,10 @@
 
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Count, Avg, Sum, Q
 
-from .models import Usuario, Juego, Grupo, Pertenencia, Noticia
+from .models import Usuario, Juego, Grupo, Pertenencia, Noticia, Amistad, Comentario
 
+from .forms import AmistadForm, AmistadBusquedaForm
 
 # ============================================================
 # VISTA 1: PÁGINA PRINCIPAL
@@ -699,4 +700,99 @@ def error_500(request):
         request,
         "core/errores/500.html",
         status=500,
+    )
+
+
+# ==========================================
+# CRUD DE AMISTADES
+# ==========================================
+
+def crud_amistades(request):
+    formulario = AmistadBusquedaForm(request.GET)
+
+    amistades = (
+        Amistad.objects
+        .select_related("usuario_origen", "usuario_destino")
+        .order_by("-fecha_solicitud")
+    )
+
+    if formulario.is_valid():
+        usuario_origen = formulario.cleaned_data.get("usuario_origen")
+        usuario_destino = formulario.cleaned_data.get("usuario_destino")
+        estado = formulario.cleaned_data.get("estado")
+
+        if usuario_origen:
+            amistades = amistades.filter(usuario_origen=usuario_origen)
+
+        if usuario_destino:
+            amistades = amistades.filter(usuario_destino=usuario_destino)
+
+        if estado:
+            amistades = amistades.filter(estado=estado)
+
+    return render(
+        request,
+        "core/crud_amistades/lista.html",
+        {
+            "formulario": formulario,
+            "amistades": amistades,
+        }
+    )
+
+
+def crear_amistad(request):
+    if request.method == "POST":
+        formulario = AmistadForm(request.POST)
+
+        if formulario.is_valid():
+            formulario.save()
+            return redirect("crud_amistades")
+    else:
+        formulario = AmistadForm()
+
+    return render(
+        request,
+        "core/crud_amistades/formulario.html",
+        {
+            "formulario": formulario,
+            "titulo": "Crear amistad",
+        }
+    )
+
+
+def editar_amistad(request, amistad_id):
+    amistad = get_object_or_404(Amistad, pk=amistad_id)
+
+    if request.method == "POST":
+        formulario = AmistadForm(request.POST, instance=amistad)
+
+        if formulario.is_valid():
+            formulario.save()
+            return redirect("crud_amistades")
+    else:
+        formulario = AmistadForm(instance=amistad)
+
+    return render(
+        request,
+        "core/crud_amistades/formulario.html",
+        {
+            "formulario": formulario,
+            "titulo": "Editar amistad",
+        }
+    )
+
+
+def eliminar_amistad(request, amistad_id):
+    amistad = get_object_or_404(Amistad, pk=amistad_id)
+
+    if request.method == "POST":
+        amistad.delete()
+        return redirect("crud_amistades")
+
+    return render(
+        request,
+        "core/crud_amistades/eliminar.html",
+        {
+            "amistad": amistad,
+        }
     )
