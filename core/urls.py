@@ -91,4 +91,29 @@ urlpatterns = [
         views.eliminar_noticia,
         name="eliminar_noticia",
     ),
+
+    # ==========================================
+    # CRUD COMENTARIOS
+    # ==========================================
+
+    path(
+        "crud/comentarios/",
+        views.crud_comentarios,
+        name="crud_comentarios",
+    ),
+    path(
+        "crud/comentarios/crear/",
+        views.crear_comentario,
+        name="crear_comentario",
+    ),
+    path(
+        "crud/comentarios/editar/<int:comentario_id>/",
+        views.editar_comentario,
+        name="editar_comentario",
+    ),
+    path(
+        "crud/comentarios/eliminar/<int:comentario_id>/",
+        views.eliminar_comentario,
+        name="eliminar_comentario",
+    ),
 ]

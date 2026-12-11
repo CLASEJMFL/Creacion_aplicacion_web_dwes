@@ -1,0 +1,52 @@
+
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Comentarios</h1>
+    <p>Administra los comentarios publicados en GameLoop.</p>
+
+    <a href="{% url 'crear_comentario' %}" class="btn btn-primary mb-3">
+        Crear comentario
+    </a>
+
+    <h2>Buscar comentarios</h2>
+
+    <form method="get" class="mb-4">
+        {{ formulario.as_p }}
+
+        <button type="submit" class="btn btn-primary">Buscar</button>
+        <a href="{% url 'crud_comentarios' %}" class="btn btn-secondary">
+            Limpiar
+        </a>
+    </form>
+
+    <h2>Listado de comentarios</h2>
+
+    {% for comentario in comentarios %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <p class="card-text">{{ comentario.contenido }}</p>
+
+                <p>
+                    <strong>Usuario:</strong> {{ comentario.usuario.username }}<br>
+                    <strong>Noticia:</strong> {{ comentario.noticia.titulo }}<br>
+                    <strong>Fecha:</strong> {{ comentario.fecha|date:"d/m/Y H:i" }}
+                </p>
+
+                <a href="{% url 'editar_comentario' comentario.id %}"
+                   class="btn btn-warning">
+                    Editar
+                </a>
+
+                <a href="{% url 'eliminar_comentario' comentario.id %}"
+                   class="btn btn-danger">
+                    Eliminar
+                </a>
+            </div>
+        </div>
+    {% empty %}
+        <p>No hay comentarios registrados.</p>
+    {% endfor %}
+</div>
+{% endblock %}

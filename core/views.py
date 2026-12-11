@@ -2,15 +2,8 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Count, Avg, Sum, Q
 
-from .models import Usuario, Juego, Grupo, Pertenencia, Noticia
-from .forms import (
-    JuegoForm,
-    JuegoBusquedaForm,
-    GrupoForm,
-    GrupoBusquedaForm,
-    NoticiaForm,
-    NoticiaBusquedaForm,
-)
+from .models import Usuario, Juego, Grupo, Pertenencia, Noticia, Comentario
+from .forms import (JuegoForm,JuegoBusquedaForm,GrupoForm,GrupoBusquedaForm,NoticiaForm,NoticiaBusquedaForm,ComentarioForm, ComentarioBusquedaForm)
 
 
 # ==========================================
@@ -306,4 +299,110 @@ def eliminar_noticia(request, noticia_id):
         request,
         "core/crud_noticias/eliminar.html",
         {"noticia": noticia},
+    )
+
+
+# ==========================================
+# CRUD DE COMENTARIOS
+# ==========================================
+
+def crud_comentarios(request):
+    formulario = ComentarioBusquedaForm(request.GET)
+
+    comentarios = (
+        Comentario.objects
+        .select_related("usuario", "noticia")
+        .order_by("-fecha")
+    )
+
+    if formulario.is_valid():
+        contenido = formulario.cleaned_data.get("contenido")
+        usuario = formulario.cleaned_data.get("usuario")
+        noticia = formulario.cleaned_data.get("noticia")
+
+        if contenido:
+            comentarios = comentarios.filter(
+                contenido__icontains=contenido
+            )
+
+        if usuario:
+            comentarios = comentarios.filter(usuario=usuario)
+
+        if noticia:
+            comentarios = comentarios.filter(noticia=noticia)
+
+    return render(
+        request,
+        "core/crud_comentarios/lista.html",
+        {
+            "formulario": formulario,
+            "comentarios": comentarios,
+        }
+    )
+
+
+def crear_comentario(request):
+    if request.method == "POST":
+        formulario = ComentarioForm(request.POST)
+
+        if formulario.is_valid():
+            formulario.save()
+            return redirect("crud_comentarios")
+    else:
+        formulario = ComentarioForm()
+
+    return render(
+        request,
+        "core/crud_comentarios/formulario.html",
+        {
+            "formulario": formulario,
+            "titulo": "Crear comentario",
+        }
+    )
+
+
+def editar_comentario(request, comentario_id):
+    comentario = get_object_or_404(
+        Comentario,
+        pk=comentario_id
+    )
+
+    if request.method == "POST":
+        formulario = ComentarioForm(
+            request.POST,
+            instance=comentario
+        )
+
+        if formulario.is_valid():
+            formulario.save()
+            return redirect("crud_comentarios")
+    else:
+        formulario = ComentarioForm(instance=comentario)
+
+    return render(
+        request,
+        "core/crud_comentarios/formulario.html",
+        {
+            "formulario": formulario,
+            "titulo": "Editar comentario",
+        }
+    )
+
+
+def eliminar_comentario(request, comentario_id):
+    comentario = get_object_or_404(
+        Comentario,
+        pk=comentario_id
+    )
+
+    if request.method == "POST":
+        comentario.delete()
+        return redirect("crud_comentarios")
+
+    return render(
+        request,
+        "core/crud_comentarios/eliminar.html",
+        {
+            "comentario": comentario,
+        }
     )
